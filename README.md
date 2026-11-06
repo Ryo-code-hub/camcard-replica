@@ -12,21 +12,24 @@
 | Core：模型/字段解析/仓库/VCF | ✅ | swift test 41 通过（CI） |
 | iOS App：列表/扫描/检测确认/OCR/校正/保存/详情/编辑/搜索/标签/VCF | ✅ 可构建 | App 单元测试 16 通过 + UI 端到端 8 通过（CI） |
 | OCR + 字段解析准确率 | ✅ 30 张合成名片 163 字段断言 155 正确（95.1%），虚构 0 | ocr-eval（CI artifact） |
-| 模拟器实测截图 | ✅ | artifacts/screenshots_uitest/（19 张） |
+| 模拟器实测截图 | ✅ | `附件/02-测试产物/screenshots_uitest/`（19 张） |
 | UI Golden Test | ✅ | golden/ 5 张基线 + scripts/ui_golden_test.sh |
-| 演示视频 | ✅ | artifacts/demo.mp4（61s，scripts/record_demo.sh 可重录） |
+| 演示视频 | ⏳ 待录 | `附件/04-脚本/record_demo.sh` 一键录制 |
 
 ## 仓库结构
 
 | 目录 | 说明 |
 | --- | --- |
-| App/ | iOS App 源码（SwiftUI 视图、服务、ViewModel） |
+| App/ | iOS App 源码（SwiftUI 视图、服务、ViewModel、资源） |
 | Core/ | 纯 Foundation 的 Swift Package：模型、字段解析、存储、VCF + 单元测试 + OCR 评测 CLI |
+| Tests/ | App 单元测试与 UI 端到端测试 |
+| sample_data/ | 30 张合成测试名片 + Ground Truth（App 测试与 OCR 评测的依赖数据） |
+| scripts/ | 工程生成、机房验收、模拟器安装脚本 |
 | project.yml | XcodeGen 工程描述（CI 与 Mac 机房都用它生成 Xcode 工程） |
-| docs/ | spec、测试计划、差异分析、AI 协作记录、机房清单、OCR 评测基线 |
-| scripts/ | 机房环境准备、构建、模拟器注入/截图脚本 |
-| tools/ | 合成测试名片生成器（30 张，含 8 种拍摄场景）、OCR 评测结果检查脚本 |
-| sample_data/ | 30 张合成测试名片 + Ground Truth JSON |
+| .github/ | GitHub Actions：Core 测试 / 模拟器构建 / App 测试 / OCR 评测 |
+
+> 规格文档、评测产物、UI 基线与「生成文档/视频/提交包」的脚本不在本仓库内，
+> 统一放在工作区的 `附件/` 下：`01-文档`、`02-测试产物`、`03-UI基线`、`04-脚本`。
 
 ## 本地（Windows）开发
 
@@ -42,7 +45,7 @@ Windows 上做编码、文档与纯逻辑测试；iOS 编译/运行交给 GitHub
     bash scripts/lab_setup.sh        # 下载 xcodegen（如未安装）+ 生成 Xcode 工程
     open CamCardReplica.xcodeproj    # 选 iPhone 16 模拟器，Run
 
-更完整的机房流程见 docs/lab-workflow.md（含模拟器注入测试名片、截图、录屏命令）。
+更完整的机房流程见 `附件/01-文档/lab-workflow.md`（含模拟器注入测试名片、截图、录屏命令）。
 
 ## CI（GitHub Actions，公开仓库免费 macOS 分钟）
 
@@ -54,8 +57,8 @@ Windows 上做编码、文档与纯逻辑测试；iOS 编译/运行交给 GitHub
 ## 模拟器说明
 
 iOS 模拟器没有摄像头：相机路径在模拟器上使用“测试图模拟拍摄”，真机上自动切换到系统相机；
-相册导入在模拟器上通过“拖入图片 / simctl addmedia”完成。这一差异写入 docs/difference-analysis.md。
+相册导入在模拟器上通过“拖入图片 / simctl addmedia”完成。这一差异写入 `附件/01-文档/difference-analysis.md`。
 
 ## 测试映射（Reference Test Suite T01–T20）
 
-见 docs/test-plan.md；确定性用例尽量以 XCTest 落地在 Core/Tests、Tests/AppTests。
+见 `附件/01-文档/test-plan.md`；确定性用例尽量以 XCTest 落地在 Core/Tests、Tests/AppTests。

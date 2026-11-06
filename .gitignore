@@ -17,3 +17,5 @@ __pycache__/
 .venv/
 # Local tools
 .tools/
+# 评测产物（由 OCREval 生成，不入库）
+artifacts/

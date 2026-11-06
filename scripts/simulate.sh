@@ -20,6 +20,6 @@ echo "[simulate] installing app"
 xcrun simctl install booted "$APP_PATH"
 xcrun simctl launch booted "$BUNDLE_ID"
 
-mkdir -p artifacts/screenshots
+mkdir -p build/screenshots
 echo "[simulate] ready. Example:"
-echo "  xcrun simctl io booted screenshot artifacts/screenshots/T01_empty.png"
+echo "  xcrun simctl io booted screenshot build/screenshots/T01_empty.png"
