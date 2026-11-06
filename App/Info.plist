@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>名片复刻</string>
+	<string>CamCard</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,12 +24,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄名片并识别其中的联系人信息。</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>用于从相册导入名片图片进行识别。</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>用于保存名片图片到相册。</string>
 	<key>NSContactsUsageDescription</key>
 	<string>用于将识别后的名片导出为系统联系人。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于保存名片图片到相册。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于从相册导入名片图片进行识别。</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>
