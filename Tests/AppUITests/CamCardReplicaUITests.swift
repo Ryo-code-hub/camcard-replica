@@ -278,20 +278,21 @@ final class CamCardReplicaUITests: XCTestCase {
                       "空姓名保存后应回退为「未命名名片」")
     }
 
-    func testG_CameraUnavailableShowsImportHint() throws {
+    func testG_CameraUnavailableDisablesCapture() throws {
         app.buttons["扫描名片"].tap()
         XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
 
         let capture = app.buttons["现场拍摄"]
         XCTAssertTrue(capture.exists, "拍摄页缺少「现场拍摄」入口")
         XCTAssertFalse(capture.isEnabled, "模拟器没有摄像头时「现场拍摄」必须禁用")
-        XCTAssertTrue(
+        XCTAssertTrue(app.buttons["相册导入"].isEnabled, "相册导入必须始终可用")
+        // 页面上不再有「模拟器没有摄像头……」的额外提示
+        XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "模拟器没有摄像头"))
                 .firstMatch.exists,
-            "缺少「模拟器没有摄像头」的提示"
+            "拍摄页不应再有「模拟器没有摄像头」的提示文案"
         )
-        XCTAssertTrue(app.buttons["相册导入"].isEnabled, "相册导入必须始终可用")
-        snip("19-相机不可用提示")
+        snip("19-相机不可用的拍摄页")
         app.buttons["取消"].tap()
     }
 

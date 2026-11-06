@@ -125,15 +125,6 @@ struct ScanFlowView: View {
             }
             .padding(.horizontal, 20)
 
-            if !cameraAvailable {
-                Label("模拟器没有摄像头，请先把测试名片放进「照片」，再用相册导入",
-                      systemImage: "info.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-            }
-
             Spacer()
         }
     }
