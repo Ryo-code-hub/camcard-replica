@@ -28,8 +28,7 @@ final class CamCardReplicaUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
         snip("02-扫描入口")
 
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
-            .firstMatch.tap()
+        importCardFromLibrary()
 
         let confirm = app.buttons["确认并识别"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 60), "没有进入四角确认页（检测阶段卡住）")
@@ -182,7 +181,7 @@ final class CamCardReplicaUITests: XCTestCase {
         pause(2.0)
         snip("golden-02-scanner")
 
-        captureWithMock()
+        importCardFromLibrary()
         XCTAssertTrue(app.buttons["确认并识别"].waitForExistence(timeout: 60))
         pause(2.0)
         snip("golden-03-crop")
@@ -252,14 +251,14 @@ final class CamCardReplicaUITests: XCTestCase {
 
         // 2. 四角确认页「重新拍摄」→ 回到拍摄页
         app.buttons["扫描名片"].tap()
-        captureWithMock()
+        importCardFromLibrary()
         XCTAssertTrue(app.buttons["重新拍摄"].waitForExistence(timeout: 60))
         app.buttons["重新拍摄"].tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
-            .firstMatch.waitForExistence(timeout: 15), "重新拍摄后没有回到拍摄页")
+        XCTAssertTrue(app.buttons["相册导入"].waitForExistence(timeout: 15),
+                      "重新拍摄后没有回到拍摄页")
 
         // 3. 确认页只应该有一个「取消」
-        captureWithMock()
+        importCardFromLibrary()
         let confirm = app.buttons["确认并识别"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 60))
         confirm.tap()
@@ -283,35 +282,42 @@ final class CamCardReplicaUITests: XCTestCase {
         app.buttons["扫描名片"].tap()
         XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
 
-        let capture = app.buttons["拍摄"]
-        XCTAssertTrue(capture.exists)
-        XCTAssertFalse(capture.isEnabled, "模拟器没有摄像头时「拍摄」按钮必须禁用")
+        let capture = app.buttons["现场拍摄"]
+        XCTAssertTrue(capture.exists, "拍摄页缺少「现场拍摄」入口")
+        XCTAssertFalse(capture.isEnabled, "模拟器没有摄像头时「现场拍摄」必须禁用")
         XCTAssertTrue(
             app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "模拟器没有摄像头"))
                 .firstMatch.exists,
             "缺少「模拟器没有摄像头」的提示"
         )
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "相册导入"))
-            .firstMatch.exists, "缺少相册导入入口")
+        XCTAssertTrue(app.buttons["相册导入"].isEnabled, "相册导入必须始终可用")
         snip("19-相机不可用提示")
         app.buttons["取消"].tap()
     }
 
-    private func captureWithMock() {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
-            .firstMatch.tap()
+    /// 相册导入一张名片。
+    ///
+    /// 前提：模拟器相册里已经有一张测试名片（见 scripts/seed_simulator_photos.sh，
+    /// CI 与本地跑测试前都会先注入）。系统照片选择器是跨进程 UI，XCUITest 读不到元素，
+    /// 只能按坐标点第一张；坐标取「首行首列」在有无引导横幅时都成立的位置。
+    private func importCardFromLibrary() {
+        let entry = app.buttons["相册导入"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "拍摄页没有「相册导入」入口")
+        entry.tap()
+        sleep(3)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.166, dy: 0.46)).tap()
     }
 
     // MARK: - 辅助
 
-    /// 走一遍「模拟拍摄 → 确认 → 保存」，让列表里至少有一张 David Chen 的名片。
+    /// 走一遍「相册导入 → 确认 → 保存」，让列表里至少有一张 David Chen 的名片。
     private func ensureCardExists() {
         if app.staticTexts["David Chen"].exists { return }
         clearAllCards()
 
         app.buttons["扫描名片"].tap()
         XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄")).firstMatch.tap()
+        importCardFromLibrary()
         let confirm = app.buttons["确认并识别"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 60), "没有进入四角确认页")
         confirm.tap()

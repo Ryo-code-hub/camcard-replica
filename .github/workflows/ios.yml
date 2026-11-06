@@ -67,6 +67,8 @@ jobs:
           xcodegen --version
       - name: Generate Xcode project
         run: xcodegen generate
+      - name: Seed simulator photo library
+        run: bash scripts/seed_simulator_photos.sh "iPhone 16"
       - name: Run app unit tests
         run: |
           set -o pipefail

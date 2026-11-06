@@ -56,8 +56,14 @@ Windows 上做编码、文档与纯逻辑测试；iOS 编译/运行交给 GitHub
 
 ## 模拟器说明
 
-iOS 模拟器没有摄像头：相机路径在模拟器上使用“测试图模拟拍摄”，真机上自动切换到系统相机；
-相册导入在模拟器上通过“拖入图片 / simctl addmedia”完成。这一差异写入 `附件/01-文档/difference-analysis.md`。
+扫描页提供两个入口：**现场拍摄**（系统相机）与**相册导入**（系统照片选择器）。
+
+iOS 模拟器没有摄像头，「现场拍摄」会自动禁用并提示改用相册导入；
+模拟器上验证识别效果的做法是把测试名片放进「照片」再导入：
+
+    xcrun simctl addmedia "iPhone 16 Pro" sample_data/cards/card_01_en.png
+
+UI 测试同样走相册导入路径，跑测试前先执行 `bash scripts/seed_simulator_photos.sh`（CI 已内置该步骤）。
 
 ## 测试映射（Reference Test Suite T01–T20）
 

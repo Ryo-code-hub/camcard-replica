@@ -10,6 +10,7 @@ struct ScanFlowView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var showCameraPicker = false
     @State private var showPermissionAlert = false
+    @State private var showPhotoPicker = false
 
     private var cameraAvailable: Bool {
         UIImagePickerController.isSourceTypeAvailable(.camera)
@@ -33,12 +34,18 @@ struct ScanFlowView: View {
         .onChange(of: selectedItem) { _, newItem in
             guard let newItem else { return }
             Task { @MainActor in
+                defer { selectedItem = nil }
                 if let data = try? await newItem.loadTransferable(type: Data.self),
                    let image = UIImage(data: data) {
                     model.handleImage(image)
                 }
             }
         }
+        .photosPicker(
+            isPresented: $showPhotoPicker,
+            selection: $selectedItem,
+            matching: .images
+        )
         .fullScreenCover(isPresented: $showCameraPicker) {
             CameraPickerView(
                 onImage: { image in
@@ -54,7 +61,7 @@ struct ScanFlowView: View {
         .alert("无法使用相机", isPresented: $showPermissionAlert) {
             Button("知道了", role: .cancel) {}
         } message: {
-            Text("相机不可用或权限被拒绝。请使用相册导入；真机上可重新授权后拍摄。")
+            Text("相机不可用或权限被拒绝。请改用「相册导入」；真机上可重新授权后再拍摄。")
         }
     }
 
@@ -79,44 +86,93 @@ struct ScanFlowView: View {
     // MARK: - Capture
 
     private var captureView: some View {
-        VStack(spacing: 20) {
-            MockCameraPreview(imageName: "sample_card_01")
-                .frame(height: 240)
-                .padding(.horizontal, 20)
-
-            Text(cameraAvailable ? "将名片放在取景框内，尽量填满画面" : "模拟器没有摄像头：点“模拟拍摄”或从相册导入")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-
-            HStack(spacing: 16) {
-                Button {
-                    requestCamera()
-                } label: {
-                    Label("拍摄", systemImage: "camera.fill")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!cameraAvailable)
-
-                PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()) {
-                    Label("相册导入", systemImage: "photo.on.rectangle")
-                }
-                .buttonStyle(.bordered)
+        VStack(spacing: 22) {
+            VStack(spacing: 8) {
+                Image(systemName: "person.text.rectangle")
+                    .font(.system(size: 46))
+                    .foregroundStyle(.secondary)
+                Text("添加一张名片")
+                    .font(.title3.bold())
+                Text("拍一张名片的照片，或从相册里选一张已经拍好的")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
+            .padding(.top, 36)
+            .padding(.horizontal, 24)
+
+            VStack(spacing: 12) {
+                optionRow(
+                    title: "现场拍摄",
+                    subtitle: cameraAvailable ? "打开相机拍摄一张名片" : "当前设备没有可用相机",
+                    systemImage: "camera.fill",
+                    enabled: cameraAvailable
+                ) {
+                    requestCamera()
+                }
+
+                optionRow(
+                    title: "相册导入",
+                    subtitle: "从「照片」中选择名片图片",
+                    systemImage: "photo.on.rectangle",
+                    enabled: true
+                ) {
+                    // 先清空上次的选择：重拍后再次导入同一张照片时，
+                    // PhotosPickerItem 不会变化，onChange 就不会触发。
+                    selectedItem = nil
+                    showPhotoPicker = true
+                }
+            }
+            .padding(.horizontal, 20)
 
             if !cameraAvailable {
-                Button {
-                    mockCapture()
-                } label: {
-                    Label("模拟拍摄（测试名片）", systemImage: "wand.and.stars")
-                }
-                .buttonStyle(.bordered)
+                Label("模拟器没有摄像头，请先把测试名片放进「照片」，再用相册导入",
+                      systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
             }
 
             Spacer()
         }
-        .padding(.top, 24)
+    }
+
+    private func optionRow(title: String,
+                           subtitle: String,
+                           systemImage: String,
+                           enabled: Bool,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.title2)
+                    .frame(width: 34)
+                    .foregroundStyle(enabled ? Color.accentColor : Color.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if enabled {
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.5)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(title)
     }
 
     private func requestCamera() {
@@ -139,12 +195,6 @@ struct ScanFlowView: View {
             }
         default:
             showPermissionAlert = true
-        }
-    }
-
-    private func mockCapture() {
-        if let image = MockCameraPreview.image(named: "sample_card_01") {
-            model.handleImage(image)
         }
     }
 
@@ -196,48 +246,6 @@ struct ScanFlowView: View {
         case .review: return "确认信息"
         case .failed: return "识别失败"
         }
-    }
-}
-
-// MARK: - Mock camera (simulator)
-
-struct MockCameraPreview: View {
-    let imageName: String
-
-    var body: some View {
-        ZStack {
-            if let image = Self.image(named: imageName) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-            } else {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.secondary.opacity(0.15))
-                    .overlay(Text("缺少测试名片资源 \(imageName).png").font(.caption).foregroundStyle(.secondary))
-            }
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
-                .padding(18)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(alignment: .topLeading) {
-            Text("模拟相机")
-                .font(.caption2)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(.ultraThinMaterial, in: Capsule())
-                .padding(8)
-        }
-    }
-
-    static func image(named name: String) -> UIImage? {
-        if let url = Bundle.main.url(forResource: name, withExtension: "png") {
-            return UIImage(contentsOfFile: url.path)
-        }
-        if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "SampleCards") {
-            return UIImage(contentsOfFile: url.path)
-        }
-        return nil
     }
 }
 
