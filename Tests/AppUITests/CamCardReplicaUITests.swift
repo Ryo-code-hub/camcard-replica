@@ -166,6 +166,79 @@ final class CamCardReplicaUITests: XCTestCase {
         XCTAssertTrue(app.cells.count >= 1, "相册导入保存失败")
     }
 
+    // MARK: - 演示走查 + UI 快照
+
+    /// 完整走查：既作为演示视频的脚本，也产出 UI Golden Test 的 5 张快照基线。
+    /// 只截「内容稳定」的页面（空态/拍摄/四角/确认表单/列表），
+    /// 详情页有 createdAt 时间戳、编辑页有键盘，不纳入快照比对。
+    func testH_DemoWalkthrough() throws {
+        clearAllCards()
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 20))
+        pause(2.0)
+        snip("golden-01-empty")
+
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+        pause(2.0)
+        snip("golden-02-scanner")
+
+        captureWithMock()
+        XCTAssertTrue(app.buttons["确认并识别"].waitForExistence(timeout: 60))
+        pause(2.0)
+        snip("golden-03-crop")
+
+        app.buttons["确认并识别"].tap()
+        let nameField = app.textFields["姓名"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 180))
+        pause(2.5)
+        snip("golden-04-review")
+
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 20))
+        pause(1.5)
+        snip("golden-05-list")
+
+        // 以下只为演示视频，不做快照比对
+        app.staticTexts["David Chen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
+        pause(1.8)
+        if app.buttons["原图"].waitForExistence(timeout: 5) {
+            app.buttons["原图"].tap()
+            pause(1.5)
+            app.buttons["校正图"].tap()
+            pause(0.8)
+        }
+        app.navigationBars["名片详情"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 10))
+        pause(0.8)
+
+        // 搜索
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("David")
+        pause(1.5)
+        app.searchFields.firstMatch.buttons.firstMatch.tap()
+        app.buttons["取消"].firstMatch.tap()
+        pause(0.5)
+
+        // 导出 VCF
+        app.staticTexts["David Chen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
+        if scrollTo(app.buttons["导出为 VCF 名片"]) {
+            app.buttons["导出为 VCF 名片"].tap()
+            pause(2.0)
+            if app.otherElements["ActivityListView"].exists {
+                app.otherElements["ActivityListView"].swipeDown()
+            } else {
+                app.swipeDown()
+            }
+            pause(1.0)
+        }
+    }
+
+    private func pause(_ seconds: TimeInterval) {
+        Thread.sleep(forTimeInterval: seconds)
+    }
+
     // MARK: - T20 异常路径 / T03 权限
 
     func testF_CancelRetakeAndEmptyNameSave() throws {

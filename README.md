@@ -10,10 +10,11 @@
 | 模块 | 状态 | 证据 |
 | --- | --- | --- |
 | Core：模型/字段解析/仓库/VCF | ✅ | swift test 41 通过（CI） |
-| iOS App：列表/扫描/检测确认/OCR/校正/保存/详情/编辑/搜索/标签/VCF | ✅ 可构建 | xcodebuild 构建 + App 单元测试 13 通过 + UI 端到端 7 通过（CI） |
+| iOS App：列表/扫描/检测确认/OCR/校正/保存/详情/编辑/搜索/标签/VCF | ✅ 可构建 | App 单元测试 16 通过 + UI 端到端 8 通过（CI） |
 | OCR + 字段解析准确率 | ✅ 30 张合成名片 163 字段断言 155 正确（95.1%），虚构 0 | ocr-eval（CI artifact） |
 | 模拟器实测截图 | ✅ | artifacts/screenshots_uitest/（19 张） |
-| 演示视频 | ⏳ 待录制 | - |
+| UI Golden Test | ✅ | golden/ 5 张基线 + scripts/ui_golden_test.sh |
+| 演示视频 | ✅ | artifacts/demo.mp4（61s，scripts/record_demo.sh 可重录） |
 
 ## 仓库结构
 

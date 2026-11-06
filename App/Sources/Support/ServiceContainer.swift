@@ -13,12 +13,18 @@ final class ServiceContainer {
     let parser: FieldParser
     let vcfExporter: VCFExporter
 
-    private init() {
-        self.imageStore = ImageStore()
-        self.ocrService = VisionOCRService()
-        self.detectionService = CardDetectionService()
-        self.correctionService = ImageCorrectionService()
-        self.parser = FieldParser()
-        self.vcfExporter = VCFExporter()
+    /// 允许测试注入替身（例如固定失败的 OCR），生产路径全部用真实实现。
+    init(imageStore: ImageStore = ImageStore(),
+         ocrService: OCRService = VisionOCRService(),
+         detectionService: CardDetectionService = CardDetectionService(),
+         correctionService: ImageCorrectionService = ImageCorrectionService(),
+         parser: FieldParser = FieldParser(),
+         vcfExporter: VCFExporter = VCFExporter()) {
+        self.imageStore = imageStore
+        self.ocrService = ocrService
+        self.detectionService = detectionService
+        self.correctionService = correctionService
+        self.parser = parser
+        self.vcfExporter = vcfExporter
     }
 }

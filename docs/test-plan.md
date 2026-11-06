@@ -3,7 +3,8 @@
 > 状态定义：**已通过** = 有自动化测试且本机跑通；**部分** = 主路径通过、仍受模拟器环境限制；
 > **待补** = 尚未覆盖。
 > 最近一次全量执行：2026-11-06，iPhone 16 Pro / iOS 18.0。
-> 结果：Core 41 通过、App 单元 13 通过、UI 端到端 7 通过。
+> 结果：Core 41 通过、App 单元 16 通过、UI 端到端 8 通过，合计 **65 个自动化测试**；
+> 另有 UI Golden Test 5 张基线。
 
 | ID | 名称 | 期望 | 证据（自动化） | 状态 |
 | --- | --- | --- | --- | --- |
@@ -26,7 +27,7 @@
 | T17 | Delete | 删除名片 → 从列表消失 | `testD_DeleteCard` + `14-删除后空状态` | ✅ 已通过 |
 | T18 | Persistence | Kill → Relaunch → 保存的名片及修改保持 | UI 用例每次重启 App；`testC` 导出的 VCF 带着 `testB` 写入的 `CATEGORIES`/`NOTE` | ✅ 已通过 |
 | T19 | Export | 导出联系人/VCF → 字段映射正确 | `VCFExporterTests`(5) + 从 App 容器取出的真实 `.vcf` 内容核对 | ✅ 已通过 |
-| T20 | Exception | 取消/返回/权限拒绝/无法识别/字段为空 | `testF_CancelRetakeAndEmptyNameSave`（扫描页取消、四角页重拍、确认页单个取消、空姓名保存回退「未命名名片」） | ⚠️ 部分：权限拒绝需真机；“无法识别”需一张无文字图片 |
+| T20 | Exception | 取消/返回/权限拒绝/无法识别/字段为空 | `testF_CancelRetakeAndEmptyNameSave`（取消/重拍/唯一取消/空姓名保存）+ `ScanFlowFailureTests`（注入失败 OCR → 进入 failed、重拍复位、无图确认不跳转） | ⚠️ 仅剩「相机权限拒绝」需真机 |
 
 ## 未覆盖项说明
 
@@ -34,7 +35,7 @@
 | --- | --- | --- |
 | T03 真机权限拒绝 | iOS 模拟器没有摄像头硬件，`AVCaptureDevice.authorizationStatus` 不会走拒绝分支 | 借 iPhone 真机跑一次，录屏 |
 | T04 真机拍摄 | 同上 | 同上 |
-| T20 「无法识别」 | 需要一张不含文字的图片；系统照片选择器是跨进程 UI，XCUITest 只能按坐标点选，无法稳定指定某张 | 真机手动导入一张纯色图，或在 `ServiceContainer` 引入可注入的 OCR 服务后用假的失败服务做单元测试 |
+| T20 「无法识别」 | ~~需要一张不含文字的图片~~ **已解决**：把 `ServiceContainer` 改为可注入，用固定失败的 OCR 替身走单元测试，不再依赖图片 | 已完成（`Tests/AppTests/ScanFlowFailureTests.swift`） |
 | 相册权限拒绝 | 当前用 `PhotosPicker`(PHPicker)，**该 API 本身不需要相册权限**，所以不存在“相册权限拒绝”这条路径 | 已在 `docs/difference-analysis.md` 说明，需向老师说明这是实现选择导致的合理差异 |
 
 ## UI 测试清单
@@ -48,5 +49,31 @@
 | `testE_PhotoLibraryImport` | 相册导入 → 四角确认 → OCR → 保存 |
 | `testF_CancelRetakeAndEmptyNameSave` | 取消扫描 / 重新拍摄 / 确认页唯一取消 / 空姓名保存 |
 | `testG_CameraUnavailableShowsImportHint` | 无摄像头时按钮禁用与提示 |
+| `testH_DemoWalkthrough` | 完整走查：空态→扫描→确认→保存→详情→原图→搜索→导出；同时产出 UI Golden Test 快照 |
 
 截图证据统一在 `artifacts/screenshots_uitest/`。
+
+## UI Golden Test（截图回归）
+
+`testH_DemoWalkthrough` 在 5 个「内容稳定」的页面各截一张图，由脚本裁掉状态栏后与 `golden/` 基线做逐像素比对：
+
+| 快照 | 页面 |
+| --- | --- |
+| golden-01-empty | 空名片夹 |
+| golden-02-scanner | 拍摄页 |
+| golden-03-crop | 四角确认 |
+| golden-04-review | 字段确认表单 |
+| golden-05-list | 保存后的列表 |
+
+```bash
+./scripts/ui_golden_test.sh            # 比对（阈值：平均绝对亮度差 0.005）
+./scripts/ui_golden_test.sh --record   # 界面有意变更后重新记录基线
+```
+
+实测相同页面差异为 0.0000；空态与列表态之间是 0.0203，说明该指标确实能区分页面变化。
+详情页因含 `createdAt` 时间戳、编辑页因弹键盘，未纳入快照比对。
+
+## 演示视频
+
+`./scripts/record_demo.sh` 会在跑 `testH_DemoWalkthrough` 的同时录制模拟器画面，
+输出 `artifacts/demo.mp4`（约 61 秒，走完扫描→保存→详情→原图切换→搜索→导出）。

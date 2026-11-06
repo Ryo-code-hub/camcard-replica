@@ -25,6 +25,11 @@ final class ScanFlowModel: ObservableObject {
     @Published private(set) var usedFallbackCrop = false
 
     private var processingTask: Task<Void, Never>?
+    private let services: ServiceContainer
+
+    init(services: ServiceContainer = .shared) {
+        self.services = services
+    }
 
     func handleImage(_ image: UIImage) {
         capturedImage = image
@@ -61,7 +66,6 @@ final class ScanFlowModel: ObservableObject {
     }
 
     func makeCard(draft: CardDraft) -> BusinessCard? {
-        let services = ServiceContainer.shared
         let id = UUID()
         var card = draft.toCard(id: id, createdAt: Date())
         if let capturedImage {
@@ -81,7 +85,6 @@ final class ScanFlowModel: ObservableObject {
     }
 
     private func detectCard(in image: UIImage) async {
-        let services = ServiceContainer.shared
         do {
             let detected = try await services.detectionService.detect(in: image)
             detectedCard = detected
@@ -95,7 +98,6 @@ final class ScanFlowModel: ObservableObject {
     }
 
     private func process(image: UIImage, card: DetectedCard) async {
-        let services = ServiceContainer.shared
         do {
             var corrected = services.correctionService.correct(image, card: card)
             if corrected == nil {
