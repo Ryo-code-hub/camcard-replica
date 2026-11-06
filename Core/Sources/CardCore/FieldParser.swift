@@ -150,7 +150,8 @@ extension FieldParser {
     // MARK: Patterns
 
     private static let emailPattern = "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}"
-    private static let urlPattern = "(?i)\\b((?:https?://)?(?:www\\.)?[A-Za-z0-9][A-Za-z0-9\\-]{1,62}\\.(?:com|cn|net|org|edu|io|co|ai|dev|app|info|biz|me|cc|tv|xyz|top|tech|cloud|site)(?:/[^\\s]*)?)"
+    // 顶层域按「长的在前」排列，否则 orangestar.media 会被截成 orangestar.me。
+    private static let urlPattern = "(?i)\\b((?:https?://)?(?:www\\.)?[A-Za-z0-9][A-Za-z0-9\\-]{1,62}\\.(?:company|solutions|technology|logistics|analytics|advisory|industries|consulting|corporate|international|software|robotics|ventures|holdings|partners|capital|systems|design|online|global|studio|media|cloud|world|email|space|store|group|network|digital|marketing|services|academy|agency|center|centre|energy|expert|finance|health|lawyer|museum|photos|travel|villas|website|zone|shop|work|live|life|tech|site|info|biz|asia|club|vip|xyz|top|app|dev|edu|gov|org|net|com|cn|co|io|ai|me|cc|tv|pro|plus|link|id|us|uk|de|jp|kr|fr|it|ru|au|ca|hk|tw|sg|cz|nl|se|ch|es|pt|br|mx|in)(?:/[^\\s]*)?)"
     private static let phoneTokenPattern = "(?:\\+?\\d[\\d\\s\\-()]{5,}\\d)"
 
     // MARK: Keywords
@@ -165,26 +166,32 @@ extension FieldParser {
         "教授", "副教授", "讲师", "老师", "经理", "总监", "主管", "主任", "工程师",
         "设计师", "分析师", "顾问", "专员", "总裁", "董事长", "总经理", "首席",
         "合伙人", "研究员", "院长", "校长", "部长", "组长", "科长", "处长",
-        "秘书", "助理", "会计", "医生", "主任医师", "主编", "监制", "策划"
+        "秘书", "助理", "会计", "医生", "主任医师", "主编", "监制", "策划",
+        "创始人", "联合创始人", "副总裁", "董事", "主管", "总监"
     ]
 
     private static let companyStrongKeywords: [String] = [
         "有限公司", "公司", "集团", "控股", "大学", "研究院", "研究所", "银行", "医院",
         "事务所", "inc", "corp", "corporation", "ltd", "limited", "llc", "company",
-        "holdings", "university", "foundation", "association", "ministry"
+        "holdings", "university", "foundation", "association", "ministry",
+        "gmbh", "srl", "plc", "pty", "llp", "co."
     ]
 
     private static let companyMediumKeywords: [String] = [
         "school", "college", "institute", "department", "laboratory", "labs", "studio",
         "technologies", "technology", "solutions", "systems", "consulting", "partners",
-        "agency", "center", "centre", "group", "学院", "中心", "科技", "技术", "网络",
-        "信息", "传媒", "咨询", "工作室"
+        "agency", "center", "centre", "group", "software", "media", "logistics",
+        "analytics", "advisory", "robotics", "trading", "industries", "capital",
+        "ventures", "manufacturing",
+        "学院", "中心", "科技", "技术", "网络", "信息", "传媒", "咨询", "工作室"
     ]
 
+    /// 地址的强特征词。刻意不放「室/楼/层/栋/座」和城市名：
+    /// 「比目鱼设计工作室」「中国国际商业银行 上海分行」都含这些字，
+    /// 按旧规则会被当地址提前消费掉，导致公司字段永远为空。
     private static let addressChineseKeywords: [String] = [
-        "省", "市", "区", "县", "镇", "村", "路", "街", "道", "巷", "号", "楼", "层",
-        "室", "栋", "座", "大厦", "广场", "园区", "开发区",
-        "中国", "北京", "上海", "广州", "深圳", "天津", "杭州", "南京", "武汉", "成都", "西安", "重庆", "苏州"
+        "省", "市", "区", "县", "镇", "村", "路", "街", "巷", "号",
+        "大厦", "广场", "园区", "开发区", "街道"
     ]
 
     private static let addressEnglishKeywords: [String] = [
@@ -225,7 +232,9 @@ extension FieldParser {
         let lower = text.lowercased()
         let labelWords = ["姓名", "名字", "name", "电话", "手机", "邮箱", "地址", "公司", "职位", "网址",
                           "title", "company", "email", "tel", "mobile", "fax", "address", "website"]
-        if containsAny(lower, labelWords) { return nil }
+        // 标签是「行首」语义（"Tel: 123"、"手机：..."），不能按“包含”判断。
+        // 否则 "Maya Patel" 会因为 "Patel" 里含 "tel" 被当成电话行丢掉。
+        if startsWithLabel(text, labelWords) { return nil }
         if titleKeywords.contains(where: { $0.lowercased() == lower }) { return nil }
         if text.contains("@") { return nil }
         if text.contains(where: { $0.isNumber }) { return nil }
@@ -284,9 +293,10 @@ extension FieldParser {
         var best: (index: Int, text: String, score: Int)?
         for (index, line) in lines.enumerated() where !consumed[index] {
             // 姓名行（如 "Dr. David Chen"）不能被当成职位行；
-            // 但中文职称本身可能被误判成两字姓名（如 "教授"），此时仍按职位处理。
+            // 但职称本身可能被误判成姓名候选（"教授"、"副总经理"），
+            // 只要整行含职称关键词就仍按职位处理。
             if let candidate = nameCandidate(line.text),
-               !titleKeywords.contains(where: { $0.lowercased() == candidate.value.lowercased() }) {
+               !containsAny(candidate.value, titleKeywords) {
                 continue
             }
             guard containsAny(line.text, titleKeywords) else { continue }
@@ -412,6 +422,22 @@ extension FieldParser {
     private static func containsAny(_ text: String, _ keywords: [String]) -> Bool {
         let lower = text.lowercased()
         return keywords.contains { lower.contains($0.lowercased()) }
+    }
+
+    /// 行首是否为字段标签（"Tel: 123"、"手机：..."、"Name: 张三"）。
+    /// 与 containsAny 的区别：标签只在行首成立，内容行里出现同样的字母不算标签。
+    private static func startsWithLabel(_ text: String, _ labels: [String]) -> Bool {
+        let lower = text.lowercased()
+        for label in labels {
+            let key = label.lowercased()
+            guard lower.hasPrefix(key) else { continue }
+            let rest = lower.dropFirst(key.count)
+            if rest.isEmpty { return true }
+            if let next = rest.first, next == ":" || next == "：" || next == " " || next == "\t" {
+                return true
+            }
+        }
+        return false
     }
 
     private static func stripLabel(_ text: String, labels: [String]) -> String {

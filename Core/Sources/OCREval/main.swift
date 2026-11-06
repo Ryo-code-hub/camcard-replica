@@ -4,7 +4,8 @@ import Vision
 import CardCore
 
 // macOS 命令行 OCR 评测：对 sample_data 里的合成名片跑 Vision OCR，
-// 用 FieldParser 解析并与 ground truth 比对，输出字段准确率与“虚构字段”统计。
+// 用 FieldParser 解析并与 ground truth 比对，输出字段准确率、"虚构字段"统计，
+// 以及按名片类型 / 拍摄场景分组的准确率（对应作业 7.3、7.4 的覆盖要求）。
 
 enum EvalError: Error {
     case imageLoadFailed(String)
@@ -34,6 +35,17 @@ func containsNumber(_ actual: [String], expected: String) -> Bool {
 
 func containsText(_ actual: [String], expected: String) -> Bool {
     actual.contains { normalized($0) == normalized(expected) }
+}
+
+/// ground truth 里多值字段既可以是字符串，也可以是字符串数组。
+func expectedList(_ value: Any?) -> [String] {
+    if let string = value as? String {
+        return string.isEmpty ? [] : [string]
+    }
+    if let array = value as? [String] {
+        return array.filter { !$0.isEmpty }
+    }
+    return []
 }
 
 func runOCR(on url: URL) throws -> [OCRTextBlock] {
@@ -69,6 +81,31 @@ func runOCR(on url: URL) throws -> [OCRTextBlock] {
     }
 }
 
+// MARK: - 统计容器
+
+struct Counter {
+    var correct = 0
+    var total = 0
+    mutating func add(_ ok: Bool) {
+        total += 1
+        if ok { correct += 1 }
+    }
+    var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }
+}
+
+var fieldStats: [String: Counter] = [:]
+var groupFieldStats: [String: [String: Counter]] = [:]
+var groupCards: [String: [String]] = [:]
+
+func record(field: String, ok: Bool, groups: [String]) {
+    fieldStats[field, default: Counter()].add(ok)
+    for group in groups {
+        groupFieldStats[group, default: [:]][field, default: Counter()].add(ok)
+    }
+}
+
+// MARK: - 主流程
+
 let arguments = CommandLine.arguments
 guard arguments.count >= 2 else {
     print("usage: OCREval <sample_data_dir> [output.json]")
@@ -84,7 +121,6 @@ guard let manifest = try JSONSerialization.jsonObject(with: manifestData) as? [[
 }
 
 var perCard: [[String: Any]] = []
-var fieldStats: [String: [Int]] = [:]  // field -> [correct, total]
 var hallucinationCount = 0
 let parser = FieldParser()
 
@@ -92,6 +128,10 @@ for entry in manifest {
     guard let id = entry["id"] as? String,
           let imageName = entry["image"] as? String,
           let groundTruth = entry["ground_truth"] as? [String: Any] else { continue }
+
+    let groups = (entry["tags"] as? [String]) ?? []
+    for group in groups { groupCards[group, default: []].append(id) }
+
     let imageURL = sampleRoot.appendingPathComponent("cards").appendingPathComponent(imageName)
     let blocks: [OCRTextBlock]
     do {
@@ -107,25 +147,29 @@ for entry in manifest {
     var detail: [String: [String: Any]] = [:]
 
     func checkText(_ key: String, actual: String?) {
-        guard let expected = groundTruth[key] as? String, !expected.isEmpty else { return }
+        let expectedValues = expectedList(groundTruth[key])
+        guard let expected = expectedValues.first else { return }
         let ok = matchesText(actual, expected: expected)
         checks[key] = ok
         detail[key] = ["expected": expected, "actual": actual ?? "", "ok": ok]
-        var stat = fieldStats[key] ?? [0, 0]
-        stat[1] += 1
-        if ok { stat[0] += 1 }
-        fieldStats[key] = stat
+        record(field: key, ok: ok, groups: groups)
     }
 
     func checkMulti(_ key: String, actual: [String], groundTruthKey: String) {
-        guard let expected = groundTruth[groundTruthKey] as? String, !expected.isEmpty else { return }
-        let ok = key == "email" ? containsText(actual, expected: expected) : containsNumber(actual, expected: expected)
+        let expectedValues = expectedList(groundTruth[groundTruthKey])
+        guard !expectedValues.isEmpty else { return }
+        let missing = expectedValues.filter { expected in
+            key == "email" ? !containsText(actual, expected: expected) : !containsNumber(actual, expected: expected)
+        }
+        let ok = missing.isEmpty
         checks[key] = ok
-        detail[key] = ["expected": expected, "actual": actual.joined(separator: " | "), "ok": ok]
-        var stat = fieldStats[key] ?? [0, 0]
-        stat[1] += 1
-        if ok { stat[0] += 1 }
-        fieldStats[key] = stat
+        detail[key] = [
+            "expected": expectedValues.joined(separator: " | "),
+            "actual": actual.joined(separator: " | "),
+            "missing": missing.joined(separator: " | "),
+            "ok": ok,
+        ]
+        record(field: key, ok: ok, groups: groups)
     }
 
     checkText("name", actual: fields.name)
@@ -140,14 +184,21 @@ for entry in manifest {
 
     // 虚构字段检测：ground truth 没有的字段，解析结果必须为空
     var hallucinations: [String] = []
-    if groundTruth["website"] == nil, let website = fields.website, !website.isEmpty { hallucinations.append("website=\(website)") }
-    if groundTruth["email"] == nil, !fields.emails.isEmpty { hallucinations.append("email=\(fields.emails.joined(separator: "|"))") }
-    if groundTruth["mobile"] == nil, !fields.mobiles.isEmpty { hallucinations.append("mobile=\(fields.mobiles.joined(separator: "|"))") }
+    if groundTruth["website"] == nil, let website = fields.website, !website.isEmpty {
+        hallucinations.append("website=\(website)")
+    }
+    if groundTruth["email"] == nil, !fields.emails.isEmpty {
+        hallucinations.append("email=\(fields.emails.joined(separator: "|"))")
+    }
+    if groundTruth["mobile"] == nil, !fields.mobiles.isEmpty {
+        hallucinations.append("mobile=\(fields.mobiles.joined(separator: "|"))")
+    }
     hallucinationCount += hallucinations.count
 
     perCard.append([
         "id": id,
         "image": imageName,
+        "tags": groups,
         "rawText": rawText,
         "fields": [
             "name": fields.name ?? "",
@@ -158,38 +209,64 @@ for entry in manifest {
             "faxes": fields.faxes,
             "emails": fields.emails,
             "website": fields.website ?? "",
-            "address": fields.address ?? ""
+            "address": fields.address ?? "",
         ],
         "checks": detail,
-        "hallucinations": hallucinations
+        "hallucinations": hallucinations,
     ])
 }
 
+// MARK: - 汇总输出
+
+func accuracyTable(_ stats: [String: Counter]) -> String {
+    var text = "| 字段 | 正确 / 总数 | 准确率 |\n| --- | --- | --- |\n"
+    for (field, counter) in stats.sorted(by: { $0.key < $1.key }) {
+        text += String(format: "| %@ | %d / %d | %.1f%% |\n",
+                       field, counter.correct, counter.total, counter.accuracy * 100)
+    }
+    return text
+}
+
 var fieldAccuracy: [[String: Any]] = []
-for (field, stat) in fieldStats.sorted(by: { $0.key < $1.key }) {
-    let accuracy = stat[1] == 0 ? 0 : Double(stat[0]) / Double(stat[1])
-    fieldAccuracy.append(["field": field, "correct": stat[0], "total": stat[1], "accuracy": accuracy])
+for (field, counter) in fieldStats.sorted(by: { $0.key < $1.key }) {
+    fieldAccuracy.append([
+        "field": field, "correct": counter.correct,
+        "total": counter.total, "accuracy": counter.accuracy,
+    ])
 }
 
 var markdown = "# OCR / 字段解析评测（Vision + FieldParser）\n\n"
-markdown += "| 字段 | 正确 / 总数 | 准确率 |\n| --- | --- | --- |\n"
-for item in fieldAccuracy {
-    let field = item["field"] as? String ?? ""
-    let correct = item["correct"] as? Int ?? 0
-    let total = item["total"] as? Int ?? 0
-    let accuracy = item["accuracy"] as? Double ?? 0
-    markdown += String(format: "| %@ | %d / %d | %.1f%% |\n", field, correct, total, accuracy * 100)
-}
+markdown += "名片数量：\(perCard.count)\n\n"
+markdown += "## 总体准确率\n\n" + accuracyTable(fieldStats)
 markdown += "\n虚构字段数（ground truth 不存在但解析出来）：\(hallucinationCount)\n"
+
+markdown += "\n## 分场景准确率\n\n"
+for (group, stats) in groupFieldStats.sorted(by: { $0.key < $1.key }) {
+    let cards = groupCards[group] ?? []
+    markdown += "\n### \(group)（\(cards.count) 张）\n\n" + accuracyTable(stats)
+}
+
+markdown += "\n## 逐张明细\n\n| 名片 | 类型 | 通过 | 失败字段 |\n| --- | --- | --- | --- |\n"
+for card in perCard {
+    let id = card["id"] as? String ?? ""
+    let tags = (card["tags"] as? [String] ?? []).joined(separator: "/")
+    let checks = card["checks"] as? [String: [String: Any]] ?? [:]
+    let failed = checks.filter { ($0.value["ok"] as? Bool) == false }.keys.sorted()
+    let status = failed.isEmpty ? "✅" : "❌"
+    markdown += "| \(id) | \(tags) | \(status) \(checks.count - failed.count)/\(checks.count) | \(failed.joined(separator: ", ")) |\n"
+}
 
 var summary: [String: Any] = [
     "cards": perCard.count,
     "fieldAccuracy": fieldAccuracy,
     "hallucinationCount": hallucinationCount,
-    "generatedAt": ISO8601DateFormatter().string(from: Date())
+    "generatedAt": ISO8601DateFormatter().string(from: Date()),
 ]
 if let outputURL {
     summary["cases"] = perCard
+    summary["groups"] = groupFieldStats.mapValues { stats in
+        stats.mapValues { ["correct": $0.correct, "total": $0.total, "accuracy": $0.accuracy] }
+    }
     let directory = outputURL.deletingLastPathComponent()
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let data = try JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])

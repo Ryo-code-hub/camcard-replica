@@ -13,6 +13,14 @@ struct CardDetailView: View {
     @State private var showDeleteConfirm = false
     @State private var shareItems: [Any] = []
     @State private var showShareSheet = false
+    @State private var showsOriginal = false
+
+    /// 详情页要能「查看原始名片」：默认看透视校正后的图，但原图必须可切回去。
+    private func displayedImage(for card: BusinessCard) -> UIImage? {
+        let processed = store.image(for: card, processed: true)
+        let original = store.image(for: card, processed: false)
+        return showsOriginal ? (original ?? processed) : (processed ?? original)
+    }
 
     private var card: BusinessCard? {
         store.cards.first { $0.id == cardID }
@@ -77,12 +85,21 @@ struct CardDetailView: View {
     private func content(for card: BusinessCard) -> some View {
         Form {
             Section {
-                if let image = store.image(for: card, processed: true) ?? store.image(for: card, processed: false) {
+                if let image = displayedImage(for: card) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .accessibilityLabel(showsOriginal ? "原始名片" : "校正后名片")
+                }
+                if store.image(for: card, processed: true) != nil,
+                   store.image(for: card, processed: false) != nil {
+                    Picker("显示图片", selection: $showsOriginal) {
+                        Text("校正图").tag(false)
+                        Text("原图").tag(true)
+                    }
+                    .pickerStyle(.segmented)
                 }
             }
 

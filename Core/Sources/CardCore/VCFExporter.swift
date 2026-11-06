@@ -8,7 +8,8 @@ public struct VCFExporter {
         var lines: [String] = []
         lines.append("BEGIN:VCARD")
         lines.append("VERSION:3.0")
-        lines.append("N:;\(escape(card.name));;;")
+        let split = Self.splitName(card.name)
+        lines.append("N:\(escape(split.family));\(escape(split.given));;;")
         lines.append("FN:\(escape(card.displayName))")
         if !card.company.isEmpty { lines.append("ORG:\(escape(card.company))") }
         if !card.jobTitle.isEmpty { lines.append("TITLE:\(escape(card.jobTitle))") }
@@ -33,6 +34,29 @@ public struct VCFExporter {
     public func write(cards: [BusinessCard], to url: URL) throws {
         let content = export(cards: cards)
         try content.write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    /// 按 vCard 3.0 的 `N` 结构（姓;名;中间名;前缀;后缀）拆分姓名。
+    /// 西文按最后一个空格切分，中文 2–4 字姓名按首字为姓拆分；其余整体放“名”。
+    static func splitName(_ name: String) -> (family: String, given: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return ("", "") }
+        let parts = trimmed.split(separator: " ").map(String.init)
+        if parts.count >= 2 {
+            let family = parts.last ?? ""
+            let given = parts.dropLast().joined(separator: " ")
+            return (family, given)
+        }
+        let characters = Array(trimmed)
+        if characters.count >= 2, characters.allSatisfy(Self.isCJK) {
+            return (String(characters[0]), String(characters.dropFirst()))
+        }
+        return ("", trimmed)
+    }
+
+    private static func isCJK(_ character: Character) -> Bool {
+        guard let scalar = character.unicodeScalars.first else { return false }
+        return (0x4E00...0x9FFF).contains(scalar.value)
     }
 
     private func escape(_ value: String) -> String {

@@ -25,6 +25,7 @@ final class VCFExporterTests: XCTestCase {
         XCTAssertTrue(vcf.hasPrefix("BEGIN:VCARD"))
         XCTAssertTrue(vcf.contains("VERSION:3.0"))
         XCTAssertTrue(vcf.contains("FN:David Chen"))
+        XCTAssertTrue(vcf.contains("N:Chen;David;;;"), "N 字段应拆成 姓;名")
         XCTAssertTrue(vcf.contains("ORG:ABC University"))
         XCTAssertTrue(vcf.contains("TITLE:Professor"))
         XCTAssertTrue(vcf.contains("TEL;TYPE=CELL:+86 138 0013 8000"))
@@ -60,5 +61,16 @@ final class VCFExporterTests: XCTestCase {
     func testUnnamedCardUsesFallbackFN() {
         let vcf = exporter.export(card: BusinessCard())
         XCTAssertTrue(vcf.contains("FN:未命名名片"))
+    }
+
+    // T19：N 字段按 vCard 结构拆分
+    func testNameIsSplitIntoFamilyAndGiven() {
+        XCTAssertEqual(exporter.export(card: BusinessCard(name: "David Chen")).contains("N:Chen;David;;;"), true)
+        // 中文 2 字姓名：首字为姓
+        XCTAssertEqual(exporter.export(card: BusinessCard(name: "李伟")).contains("N:李;伟;;;"), true)
+        // 中文 3 字姓名
+        XCTAssertEqual(exporter.export(card: BusinessCard(name: "王思远")).contains("N:王;思远;;;"), true)
+        // 单个西文单词没有可拆的姓，整体放“名”
+        XCTAssertEqual(exporter.export(card: BusinessCard(name: "Cher")).contains("N:;Cher;;;"), true)
     }
 }

@@ -5,14 +5,15 @@
 《移动应用开发》课程作业 1：基于 SDD 的“名片数字化与联系人管理”功能切片复刻。
 技术栈：SwiftUI + MVVM + Vision（OCR / 矩形检测）+ Core Image（透视校正），本地 JSON 持久化，VCF/vCard 导出。
 
-## 当前状态（2026-11-03）
+## 当前状态（2026-11-06）
 
 | 模块 | 状态 | 证据 |
 | --- | --- | --- |
-| Core：模型/字段解析/仓库/VCF | ✅ | swift test 全绿（CI） |
-| iOS App：列表/扫描/检测确认/OCR/校正/保存/详情/编辑/搜索/标签/VCF | ✅ 可构建 | xcodebuild 构建 + App 单元测试（CI） |
-| OCR + 字段解析准确率 | ✅ 6 张合成名片 9 字段 100% | ocr-eval（CI artifact） |
-| 模拟器实测截图 / 演示视频 | ⏳ 待 Mac 机房 | - |
+| Core：模型/字段解析/仓库/VCF | ✅ | swift test 41 通过（CI） |
+| iOS App：列表/扫描/检测确认/OCR/校正/保存/详情/编辑/搜索/标签/VCF | ✅ 可构建 | xcodebuild 构建 + App 单元测试 13 通过 + UI 端到端 7 通过（CI） |
+| OCR + 字段解析准确率 | ✅ 30 张合成名片 163 字段断言 155 正确（95.1%），虚构 0 | ocr-eval（CI artifact） |
+| 模拟器实测截图 | ✅ | artifacts/screenshots_uitest/（19 张） |
+| 演示视频 | ⏳ 待录制 | - |
 
 ## 仓库结构
 
@@ -23,8 +24,8 @@
 | project.yml | XcodeGen 工程描述（CI 与 Mac 机房都用它生成 Xcode 工程） |
 | docs/ | spec、测试计划、差异分析、AI 协作记录、机房清单、OCR 评测基线 |
 | scripts/ | 机房环境准备、构建、模拟器注入/截图脚本 |
-| tools/ | 合成测试名片生成器、OCR 评测结果检查脚本 |
-| sample_data/ | 合成测试名片 + Ground Truth JSON |
+| tools/ | 合成测试名片生成器（30 张，含 8 种拍摄场景）、OCR 评测结果检查脚本 |
+| sample_data/ | 30 张合成测试名片 + Ground Truth JSON |
 
 ## 本地（Windows）开发
 

@@ -1,0 +1,285 @@
+import XCTest
+
+/// 端到端 UI 冒烟测试：真实驱动模拟器里的 App（扫描 → 确认 → 保存 → 详情 → 编辑 → 标签 → 搜索 → 导出 → 删除）。
+/// 每个用例自带前置状态，互不依赖。
+final class CamCardReplicaUITests: XCTestCase {
+
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 20), "首屏没有出现")
+    }
+
+    override func tearDownWithError() throws {
+        app = nil
+    }
+
+    // MARK: - 用例
+
+    func testA_ScanFlowAddsCard() throws {
+        clearAllCards()
+        XCTAssertTrue(app.staticTexts["还没有名片"].waitForExistence(timeout: 5))
+        snip("01-空状态")
+
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+        snip("02-扫描入口")
+
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
+            .firstMatch.tap()
+
+        let confirm = app.buttons["确认并识别"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 60), "没有进入四角确认页（检测阶段卡住）")
+        snip("03-四角确认")
+
+        confirm.tap()
+
+        let nameField = app.textFields["姓名"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 180), "OCR/解析后没有进入确认表单")
+        snip("04-识别结果确认")
+
+        XCTAssertEqual(nameField.value as? String, "David Chen", "姓名解析错误")
+        XCTAssertEqual(app.textFields["公司"].value as? String, "ABC University", "公司解析错误")
+        XCTAssertEqual(app.textFields["职位"].value as? String, "Professor", "职位解析错误")
+
+        app.buttons["保存"].tap()
+
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 20), "保存后列表没有新名片")
+        snip("05-列表")
+    }
+
+    func testB_DetailEditTagAndSearch() throws {
+        ensureCardExists()
+
+        app.staticTexts["David Chen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["david@abc.edu"].waitForExistence(timeout: 5), "详情缺少邮箱")
+        XCTAssertTrue(app.staticTexts["+86 138 0013 8000"].exists, "详情缺少手机号")
+        snip("06-名片详情")
+
+        // 第十节：详情页要能查看原始名片（校正图 / 原图切换）
+        XCTAssertTrue(app.buttons["原图"].waitForExistence(timeout: 5), "详情页缺少原图/校正图切换")
+        app.buttons["原图"].tap()
+        XCTAssertTrue(app.images["原始名片"].waitForExistence(timeout: 5), "切到原图后没有显示原始名片")
+        snip("06b-查看原始名片")
+        app.buttons["校正图"].tap()
+        XCTAssertTrue(app.images["校正后名片"].waitForExistence(timeout: 5), "切回校正图失败")
+
+        XCTAssertTrue(scrollTo(app.buttons["编辑名片"]), "详情页找不到「编辑名片」按钮")
+        app.buttons["编辑名片"].tap()
+        XCTAssertTrue(app.navigationBars["编辑名片"].waitForExistence(timeout: 10))
+
+        let tagField = app.textFields["标签（逗号分隔）"]
+        XCTAssertTrue(tagField.waitForExistence(timeout: 5))
+        tagField.tap()
+        tagField.typeText("vip,client")
+
+        let notesField = formField("备注")
+        XCTAssertTrue(scrollTo(notesField), "编辑表单里找不到「备注」输入框")
+        notesField.tap()
+        notesField.typeText("note from uitest")
+        snip("07-编辑名片")
+
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["vip"].waitForExistence(timeout: 5), "标签没有保存")
+        XCTAssertTrue(app.staticTexts["note from uitest"].exists, "备注没有保存")
+        snip("08-标签与备注")
+
+        app.navigationBars["名片详情"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 10))
+
+        // 标签筛选
+        app.buttons["标签"].tap()
+        XCTAssertTrue(app.navigationBars["标签"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["vip"].waitForExistence(timeout: 5), "标签管理页没有该标签")
+        snip("09-标签管理")
+        app.staticTexts["vip"].tap()
+
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.cells.count, 1, "标签筛选结果数量不对")
+        snip("10-标签筛选")
+
+        // 搜索
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("David")
+        XCTAssertEqual(app.cells.count, 1, "搜索命中数不对")
+        snip("11-搜索命中")
+
+        app.searchFields.firstMatch.buttons.firstMatch.tap()   // 清除
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("zzzz")
+        XCTAssertTrue(app.staticTexts["没有匹配的名片"].waitForExistence(timeout: 5), "无结果占位没有出现")
+        snip("12-搜索无结果")
+        app.buttons["取消"].firstMatch.tap()
+    }
+
+    func testC_ExportVCFShareSheet() throws {
+        ensureCardExists()
+        app.staticTexts["David Chen"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
+
+        XCTAssertTrue(scrollTo(app.buttons["导出为 VCF 名片"]), "详情页找不到「导出为 VCF 名片」按钮")
+        app.buttons["导出为 VCF 名片"].tap()
+        let shareSheet = app.otherElements["ActivityListView"]
+        let appeared = shareSheet.waitForExistence(timeout: 10)
+            || app.buttons["拷贝"].waitForExistence(timeout: 3)
+            || app.buttons["Copy"].waitForExistence(timeout: 3)
+        XCTAssertTrue(appeared, "没有弹出系统分享面板")
+        sleep(4)
+        snip("13-VCF分享面板")
+
+        if shareSheet.exists { shareSheet.swipeDown() } else { app.swipeDown() }
+    }
+
+    func testD_DeleteCard() throws {
+        ensureCardExists()
+        clearAllCards()
+        XCTAssertTrue(app.staticTexts["还没有名片"].waitForExistence(timeout: 10), "删除后没有回到空状态")
+        snip("14-删除后空状态")
+    }
+
+    func testE_PhotoLibraryImport() throws {
+        clearAllCards()
+        XCTAssertTrue(app.staticTexts["还没有名片"].waitForExistence(timeout: 5))
+
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "相册导入")).firstMatch.tap()
+
+        // PHPicker 是跨进程界面，XCUITest 读不到它的元素，这里按屏幕坐标点第一张照片。
+        sleep(4)
+        snip("15-照片选择器")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.166, dy: 0.496)).tap()
+
+        let confirm = app.buttons["确认并识别"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 60), "相册导入后没有进入四角确认页")
+        confirm.tap()
+
+        let nameField = app.textFields["姓名"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 180), "相册导入后没有进入确认表单")
+        snip("16-相册导入识别结果")
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.cells.count >= 1, "相册导入保存失败")
+    }
+
+    // MARK: - T20 异常路径 / T03 权限
+
+    func testF_CancelRetakeAndEmptyNameSave() throws {
+        clearAllCards()
+
+        // 1. 扫描页「取消」→ 回到名片夹
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+        app.buttons["取消"].tap()
+        XCTAssertTrue(app.navigationBars["名片夹"].waitForExistence(timeout: 10), "取消扫描后没有回到名片夹")
+
+        // 2. 四角确认页「重新拍摄」→ 回到拍摄页
+        app.buttons["扫描名片"].tap()
+        captureWithMock()
+        XCTAssertTrue(app.buttons["重新拍摄"].waitForExistence(timeout: 60))
+        app.buttons["重新拍摄"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
+            .firstMatch.waitForExistence(timeout: 15), "重新拍摄后没有回到拍摄页")
+
+        // 3. 确认页只应该有一个「取消」
+        captureWithMock()
+        let confirm = app.buttons["确认并识别"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 60))
+        confirm.tap()
+        let nameField = app.textFields["姓名"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 180))
+
+        let cancelButtons = app.buttons.matching(NSPredicate(format: "label == %@", "取消"))
+        XCTAssertEqual(cancelButtons.count, 1, "确认页出现了重复的「取消」按钮")
+        snip("18-确认页单个取消")
+
+        // 4. 清空姓名后保存 → 回退成「未命名名片」
+        let currentValue = (nameField.value as? String) ?? ""
+        nameField.tap()
+        nameField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentValue.count))
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["未命名名片"].waitForExistence(timeout: 20),
+                      "空姓名保存后应回退为「未命名名片」")
+    }
+
+    func testG_CameraUnavailableShowsImportHint() throws {
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+
+        let capture = app.buttons["拍摄"]
+        XCTAssertTrue(capture.exists)
+        XCTAssertFalse(capture.isEnabled, "模拟器没有摄像头时「拍摄」按钮必须禁用")
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "模拟器没有摄像头"))
+                .firstMatch.exists,
+            "缺少「模拟器没有摄像头」的提示"
+        )
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "相册导入"))
+            .firstMatch.exists, "缺少相册导入入口")
+        snip("19-相机不可用提示")
+        app.buttons["取消"].tap()
+    }
+
+    private func captureWithMock() {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄"))
+            .firstMatch.tap()
+    }
+
+    // MARK: - 辅助
+
+    /// 走一遍「模拟拍摄 → 确认 → 保存」，让列表里至少有一张 David Chen 的名片。
+    private func ensureCardExists() {
+        if app.staticTexts["David Chen"].exists { return }
+        clearAllCards()
+
+        app.buttons["扫描名片"].tap()
+        XCTAssertTrue(app.navigationBars["扫描名片"].waitForExistence(timeout: 10))
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "模拟拍摄")).firstMatch.tap()
+        let confirm = app.buttons["确认并识别"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 60), "没有进入四角确认页")
+        confirm.tap()
+        let nameField = app.textFields["姓名"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 180), "OCR 后没有进入确认表单")
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 20))
+    }
+
+    private func clearAllCards() {
+        for _ in 0..<10 {
+            guard app.cells.count > 0 else { return }
+            app.cells.element(boundBy: 0).swipeLeft()
+            let deleteButton = app.buttons["删除"].exists ? app.buttons["删除"] : app.buttons["Delete"]
+            guard deleteButton.waitForExistence(timeout: 3) else { return }
+            deleteButton.tap()
+        }
+    }
+
+    /// 表单输入框：多行 TextField（axis: .vertical）在无障碍树里是 textView，单行是 textField。
+    private func formField(_ label: String) -> XCUIElement {
+        let textView = app.textViews[label]
+        if textView.exists { return textView }
+        return app.textFields[label]
+    }
+
+    /// 向下滚动直到元素可点击（表单较长，操作按钮在折叠线以下）。
+    @discardableResult
+    private func scrollTo(_ element: XCUIElement, maxSwipes: Int = 8) -> Bool {
+        var attempts = 0
+        while !(element.exists && element.isHittable) && attempts < maxSwipes {
+            app.swipeUp()
+            attempts += 1
+        }
+        return element.exists && element.isHittable
+    }
+
+    private func snip(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

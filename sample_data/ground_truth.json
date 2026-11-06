@@ -2,6 +2,10 @@
   {
     "id": "card_01_en",
     "image": "card_01_en.png",
+    "tags": [
+      "英文",
+      "正面"
+    ],
     "ground_truth": {
       "name": "David Chen",
       "company": "ABC University",
@@ -14,6 +18,10 @@
   {
     "id": "card_02_zh",
     "image": "card_02_zh.png",
+    "tags": [
+      "中文",
+      "正面"
+    ],
     "ground_truth": {
       "name": "朱宏明",
       "company": "同济大学",
@@ -26,6 +34,11 @@
   {
     "id": "card_03_bi",
     "image": "card_03_bi.png",
+    "tags": [
+      "双语",
+      "多电话",
+      "正面"
+    ],
     "ground_truth": {
       "name": "Jordan Lee",
       "company": "Lee Consulting",
@@ -39,6 +52,11 @@
   {
     "id": "card_04_vertical",
     "image": "card_04_vertical.png",
+    "tags": [
+      "中文",
+      "竖版",
+      "正面"
+    ],
     "ground_truth": {
       "name": "李伟",
       "company": "华为技术有限公司",
@@ -51,6 +69,11 @@
   {
     "id": "card_05_missing",
     "image": "card_05_missing.png",
+    "tags": [
+      "英文",
+      "字段缺失",
+      "正面"
+    ],
     "ground_truth": {
       "name": "Alice Wang",
       "company": "XYZ Technologies",
@@ -60,9 +83,394 @@
   {
     "id": "card_06_ambiguous",
     "image": "card_06_ambiguous.png",
+    "tags": [
+      "英文",
+      "字段歧义",
+      "正面"
+    ],
     "ground_truth": {
       "mobile": "13800138002",
       "address": "One Apple Park Way"
+    }
+  },
+  {
+    "id": "card_07_multi_email",
+    "image": "card_07_multi_email.png",
+    "tags": [
+      "英文",
+      "多Email",
+      "正面"
+    ],
+    "ground_truth": {
+      "name": "Grace Hopper",
+      "company": "Naval Systems Inc.",
+      "jobTitle": "Principal Engineer",
+      "officePhone": "010-88886666",
+      "mobile": "13611112222",
+      "email": [
+        "grace@navalsystems.com",
+        "g.hopper@navy.mil"
+      ],
+      "website": "www.navalsystems.com"
+    }
+  },
+  {
+    "id": "card_08_zh_exec",
+    "image": "card_08_zh_exec.png",
+    "tags": [
+      "中文",
+      "正面"
+    ],
+    "ground_truth": {
+      "name": "陈国华",
+      "company": "远洋贸易集团有限公司",
+      "jobTitle": "副总经理",
+      "officePhone": "021-65432100",
+      "mobile": "13700137001",
+      "email": "chenguohua@yuanyang.com",
+      "address": "上海市浦东新区世纪大道100号"
+    }
+  },
+  {
+    "id": "card_09_en_startup",
+    "image": "card_09_en_startup.png",
+    "tags": [
+      "英文",
+      "深色名片",
+      "正面"
+    ],
+    "ground_truth": {
+      "name": "Maya Patel",
+      "company": "Lumen Robotics",
+      "jobTitle": "Co-Founder & CTO",
+      "mobile": "13500135001",
+      "email": "maya@lumenrobotics.io",
+      "website": "lumenrobotics.io"
+    }
+  },
+  {
+    "id": "card_10_bi_bank",
+    "image": "card_10_bi_bank.png",
+    "tags": [
+      "双语",
+      "正面"
+    ],
+    "ground_truth": {
+      "name": "王思远",
+      "company": "中国国际商业银行 上海分行",
+      "jobTitle": "高级客户经理",
+      "officePhone": "021-58889999",
+      "mobile": "13800138010",
+      "email": "wangsiyuan@cib-bank.cn"
+    }
+  },
+  {
+    "id": "card_11_tilted",
+    "image": "card_11_tilted.png",
+    "tags": [
+      "英文",
+      "倾斜拍摄"
+    ],
+    "ground_truth": {
+      "name": "Thomas Muller",
+      "company": "Bavaria Institute",
+      "jobTitle": "Head of Research",
+      "mobile": "13400134001",
+      "email": "t.muller@bavaria-inst.de"
+    }
+  },
+  {
+    "id": "card_12_rotated",
+    "image": "card_12_rotated.png",
+    "tags": [
+      "中文",
+      "轻微旋转"
+    ],
+    "ground_truth": {
+      "name": "赵敏",
+      "company": "比目鱼设计工作室",
+      "jobTitle": "设计总监",
+      "mobile": "13700137002",
+      "email": "zhaomin@bimuyu.design"
+    }
+  },
+  {
+    "id": "card_13_dark_bg",
+    "image": "card_13_dark_bg.png",
+    "tags": [
+      "英文",
+      "深色背景"
+    ],
+    "ground_truth": {
+      "name": "Kevin Zhang",
+      "company": "Skyline Technologies",
+      "jobTitle": "Technical Director",
+      "mobile": "13611112233",
+      "email": "kevin.zhang@skyline.com"
+    }
+  },
+  {
+    "id": "card_14_light_bg",
+    "image": "card_14_light_bg.png",
+    "tags": [
+      "中文",
+      "浅色背景"
+    ],
+    "ground_truth": {
+      "name": "林晓",
+      "company": "和风教育科技",
+      "jobTitle": "人力资源经理",
+      "mobile": "13900139010",
+      "email": "linxiao@hefeng-edu.cn"
+    }
+  },
+  {
+    "id": "card_15_shadow",
+    "image": "card_15_shadow.png",
+    "tags": [
+      "英文",
+      "带阴影"
+    ],
+    "ground_truth": {
+      "name": "Sofia Rossi",
+      "company": "Milano Trading SRL",
+      "jobTitle": "Sales Manager",
+      "officePhone": "021-60001234",
+      "mobile": "13300133001",
+      "email": "sofia@milanotrading.it"
+    }
+  },
+  {
+    "id": "card_16_occluded",
+    "image": "card_16_occluded.png",
+    "tags": [
+      "中文",
+      "边缘遮挡"
+    ],
+    "ground_truth": {
+      "name": "刘振宇",
+      "company": "恒通物流股份有限公司",
+      "jobTitle": "项目经理",
+      "mobile": "13500135010",
+      "email": "liuzhenyu@hengtong-logistics.com"
+    }
+  },
+  {
+    "id": "card_17_complex_desk",
+    "image": "card_17_complex_desk.png",
+    "tags": [
+      "英文",
+      "复杂桌面背景"
+    ],
+    "ground_truth": {
+      "name": "Emily Carter",
+      "company": "BrightWave Media",
+      "jobTitle": "Marketing Lead",
+      "mobile": "13800138011",
+      "email": "emily.carter@brightwave.com"
+    }
+  },
+  {
+    "id": "card_18_perspective",
+    "image": "card_18_perspective.png",
+    "tags": [
+      "中文",
+      "强透视"
+    ],
+    "ground_truth": {
+      "name": "周天宇",
+      "company": "金诚律师事务所",
+      "jobTitle": "法务顾问",
+      "officePhone": "010-55556666",
+      "mobile": "13900139011",
+      "email": "zhoutianyu@jincheng-law.cn"
+    }
+  },
+  {
+    "id": "card_19_blurry",
+    "image": "card_19_blurry.png",
+    "tags": [
+      "英文",
+      "拍摄质量较差"
+    ],
+    "ground_truth": {
+      "name": "Daniel Kim",
+      "company": "Seoul Analytics",
+      "jobTitle": "Data Scientist",
+      "mobile": "13611112244",
+      "email": "daniel.kim@seoulanalytics.kr"
+    }
+  },
+  {
+    "id": "card_20_lowres",
+    "image": "card_20_lowres.png",
+    "tags": [
+      "中文",
+      "拍摄质量较差"
+    ],
+    "ground_truth": {
+      "name": "孙雅",
+      "company": "东方会计师事务所",
+      "jobTitle": "会计主管",
+      "mobile": "13300133010",
+      "email": "sunya@eastcpa.cn"
+    }
+  },
+  {
+    "id": "card_21_lowlight",
+    "image": "card_21_lowlight.png",
+    "tags": [
+      "英文",
+      "拍摄质量较差"
+    ],
+    "ground_truth": {
+      "name": "Peter Novak",
+      "company": "Praha Logistics",
+      "jobTitle": "Operations Lead",
+      "mobile": "13700137010",
+      "email": "peter.novak@praha-log.cz"
+    }
+  },
+  {
+    "id": "card_22_logo",
+    "image": "card_22_logo.png",
+    "tags": [
+      "中文",
+      "复杂Logo背景"
+    ],
+    "ground_truth": {
+      "name": "郑凯",
+      "company": "橙色星球文化传媒",
+      "jobTitle": "创始人",
+      "mobile": "13500135020",
+      "email": "zhengkai@orangestar.media",
+      "website": "orangestar.media"
+    }
+  },
+  {
+    "id": "card_23_complex_layout",
+    "image": "card_23_complex_layout.png",
+    "tags": [
+      "英文",
+      "复杂版式"
+    ],
+    "ground_truth": {
+      "name": "Nora Fischer",
+      "company": "Fischer Advisory",
+      "jobTitle": "Senior Consultant",
+      "mobile": "13611112255",
+      "officePhone": "021-70001234",
+      "email": "nora@fischeradvisory.de"
+    }
+  },
+  {
+    "id": "card_24_darkcard",
+    "image": "card_24_darkcard.png",
+    "tags": [
+      "中文",
+      "深色名片"
+    ],
+    "ground_truth": {
+      "name": "吴凡",
+      "company": "极光智能科技有限公司",
+      "jobTitle": "高级研发经理",
+      "mobile": "13800138022",
+      "email": "wufan@aurora-ai.com"
+    }
+  },
+  {
+    "id": "card_25_multi_phone",
+    "image": "card_25_multi_phone.png",
+    "tags": [
+      "英文",
+      "多电话"
+    ],
+    "ground_truth": {
+      "name": "Michael Brown",
+      "company": "Global Freight Co.",
+      "jobTitle": "Regional Manager",
+      "mobile": "13900139022",
+      "fax": "021-12340003",
+      "officePhone": [
+        "021-12340001",
+        "021-12340002"
+      ],
+      "email": "michael.brown@globalfreight.com"
+    }
+  },
+  {
+    "id": "card_26_zh_address",
+    "image": "card_26_zh_address.png",
+    "tags": [
+      "中文",
+      "长地址"
+    ],
+    "ground_truth": {
+      "name": "黄丽",
+      "company": "华鑫实业有限公司",
+      "jobTitle": "行政主管",
+      "mobile": "13611112266",
+      "email": "huangli@huaxin.com.cn",
+      "address": "广东省广州市天河区珠江新城华夏路8号"
+    }
+  },
+  {
+    "id": "card_27_en_address",
+    "image": "card_27_en_address.png",
+    "tags": [
+      "英文",
+      "英文地址"
+    ],
+    "ground_truth": {
+      "name": "Sarah Johnson",
+      "company": "Northwind Software",
+      "jobTitle": "Product Manager",
+      "mobile": "13700137022",
+      "email": "sarah.johnson@northwind.com",
+      "address": "1200 Market Street, Suite 400"
+    }
+  },
+  {
+    "id": "card_28_only_name",
+    "image": "card_28_only_name.png",
+    "tags": [
+      "中文",
+      "字段缺失"
+    ],
+    "ground_truth": {
+      "name": "何静",
+      "mobile": "13500135030"
+    }
+  },
+  {
+    "id": "card_29_mixed",
+    "image": "card_29_mixed.png",
+    "tags": [
+      "中英混排"
+    ],
+    "ground_truth": {
+      "name": "朱宏明",
+      "company": "Tongji University",
+      "jobTitle": "Professor",
+      "mobile": "13800138000",
+      "email": "zhu@tongji.edu.cn"
+    }
+  },
+  {
+    "id": "card_30_fax",
+    "image": "card_30_fax.png",
+    "tags": [
+      "中文",
+      "传真"
+    ],
+    "ground_truth": {
+      "name": "许文强",
+      "company": "长江机械制造有限公司",
+      "jobTitle": "销售总监",
+      "mobile": "13900139033",
+      "fax": "021-88880001",
+      "officePhone": "021-88880000",
+      "email": "xuwenqiang@cj-machine.com"
     }
   }
 ]

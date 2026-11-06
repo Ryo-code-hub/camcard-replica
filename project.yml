@@ -42,6 +42,9 @@ targets:
     platform: iOS
     sources:
       - path: Tests/AppTests
+      # 检测/校正测试需要真实「桌面背景」名片照片，仓库里已经有了，直接复用
+      - path: sample_data/cards
+        buildPhase: resources
     dependencies:
       - target: CamCardReplica
       - package: CardCore
@@ -50,6 +53,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ryocode.camcardreplica.tests
         GENERATE_INFOPLIST_FILE: "YES"
+  CamCardReplicaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/AppUITests
+    dependencies:
+      - target: CamCardReplica
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ryocode.camcardreplica.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: CamCardReplica
 schemes:
   CamCardReplica:
     build:
@@ -63,5 +78,6 @@ schemes:
       gatherCoverageData: false
       targets:
         - CamCardReplicaTests
+        - CamCardReplicaUITests
     archive:
       config: Release

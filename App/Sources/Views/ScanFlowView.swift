@@ -21,8 +21,12 @@ struct ScanFlowView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("取消") { dismiss() }
+                    // 确认页（review）由 CardFormView 自带「取消」，
+                    // 这里再加一个就会在导航栏并排出现两个「取消」。
+                    if model.phase != .review {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("取消") { dismiss() }
+                        }
                     }
                 }
         }

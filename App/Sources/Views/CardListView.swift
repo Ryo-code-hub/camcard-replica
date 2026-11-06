@@ -167,9 +167,16 @@ struct CardRow: View {
         if let image = store.image(for: card, processed: true) ?? store.image(for: card, processed: false) {
             Image(uiImage: image)
                 .resizable()
-                .scaledToFill()
+                // 名片宽高比约 1.76，缩略框是 1.6：用 fill 会把左右文字裁掉，
+                // 所以这里用 fit，并补一层底色和描边，避免白底名片糊进列表背景。
+                .scaledToFit()
                 .frame(width: 64, height: 40)
+                .background(Color.secondary.opacity(0.10))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .strokeBorder(Color.secondary.opacity(0.25), lineWidth: 0.5)
+                )
         } else {
             RoundedRectangle(cornerRadius: 6)
                 .fill(Color.secondary.opacity(0.15))

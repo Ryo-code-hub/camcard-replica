@@ -1,0 +1,2736 @@
+{
+  "cards" : 30,
+  "cases" : [
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "ABC University",
+          "expected" : "ABC University",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "david@abc.edu",
+          "expected" : "david@abc.edu",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Professor",
+          "expected" : "Professor",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "+86 138 0013 8000",
+          "expected" : "+86 138 0013 8000",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "David Chen",
+          "expected" : "David Chen",
+          "ok" : true
+        },
+        "website" : {
+          "actual" : "www.abc.edu",
+          "expected" : "www.abc.edu",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "ABC University",
+        "emails" : [
+          "david@abc.edu"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Professor",
+        "mobile" : [
+          "+86 138 0013 8000"
+        ],
+        "name" : "David Chen",
+        "phones" : [
+
+        ],
+        "website" : "www.abc.edu"
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_01_en",
+      "image" : "card_01_en.png",
+      "rawText" : "Dr. David Chen\nProfessor\nSchool of Computer Science\nABC University\nMobile： +86 138 0013 8000\nEmail: david@abc.edu\nWebsite: www.abc.edu",
+      "tags" : [
+        "英文",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "上海市杨浦区四平路1239号",
+          "expected" : "上海市杨浦区四平路1239号",
+          "ok" : true
+        },
+        "company" : {
+          "actual" : "同济大学",
+          "expected" : "同济大学",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "zhu@tongji.edu.cn",
+          "expected" : "zhu@tongji.edu.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "教授",
+          "expected" : "教授",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138000",
+          "expected" : "13800138000",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "朱宏明",
+          "expected" : "朱宏明",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "上海市杨浦区四平路1239号",
+        "company" : "同济大学",
+        "emails" : [
+          "zhu@tongji.edu.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "教授",
+        "mobile" : [
+          "13800138000"
+        ],
+        "name" : "朱宏明",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_02_zh",
+      "image" : "card_02_zh.png",
+      "rawText" : "朱宏明\n教授\n同济大学\n手机：13800138000\n邮箱：zhu@tongji.edu.cn\n地址：上海市杨浦区四平路1239号",
+      "tags" : [
+        "中文",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Lee Consulting",
+          "expected" : "Lee Consulting",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "jordan@leeconsulting.com",
+          "expected" : "jordan@leeconsulting.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "fax" : {
+          "actual" : "021-87654321",
+          "expected" : "021-87654321",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Director",
+          "expected" : "Director",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139000",
+          "expected" : "13900139000",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Jordan Lee",
+          "expected" : "Jordan Lee",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-12345678",
+          "expected" : "021-12345678",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Lee Consulting",
+        "emails" : [
+          "jordan@leeconsulting.com"
+        ],
+        "faxes" : [
+          "021-87654321"
+        ],
+        "jobTitle" : "Director",
+        "mobile" : [
+          "13900139000"
+        ],
+        "name" : "Jordan Lee",
+        "phones" : [
+          "021-12345678"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_03_bi",
+      "image" : "card_03_bi.png",
+      "rawText" : "Jordan Lee\nDirector\nLee Consulting\nTel: 021-12345678\nMobile: 13900139000\nFax: 021-87654321\nEmail: jordan@leeconsulting.com",
+      "tags" : [
+        "双语",
+        "多电话",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "深圳市龙岗区坂田街道1号",
+          "expected" : "深圳市龙岗区坂田街道1号",
+          "ok" : true
+        },
+        "company" : {
+          "actual" : "华为技术有限公司",
+          "expected" : "华为技术有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "LiWei@example.com",
+          "expected" : "LiWei@example.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "首席工程师",
+          "expected" : "首席工程师",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13700137000",
+          "expected" : "13700137000",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "李伟",
+          "expected" : "李伟",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "深圳市龙岗区坂田街道1号",
+        "company" : "华为技术有限公司",
+        "emails" : [
+          "LiWei@example.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "首席工程师",
+        "mobile" : [
+          "13700137000"
+        ],
+        "name" : "李伟",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_04_vertical",
+      "image" : "card_04_vertical.png",
+      "rawText" : "李伟\n首席工程师\n华为技术有限公司\nMobile: 13700137000\nEmail: LiWei@example.com\n地址：深圳市龙岗区坂田街道1号",
+      "tags" : [
+        "中文",
+        "竖版",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "XYZ Technologies",
+          "expected" : "XYZ Technologies",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139001",
+          "expected" : "13900139001",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Alice Wang",
+          "expected" : "Alice Wang",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "XYZ Technologies",
+        "emails" : [
+
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "",
+        "mobile" : [
+          "13900139001"
+        ],
+        "name" : "Alice Wang",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_05_missing",
+      "image" : "card_05_missing.png",
+      "rawText" : "Alice Wang\nXYZ Technologies\nMobile: 13900139001",
+      "tags" : [
+        "英文",
+        "字段缺失",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "One Apple Park Way",
+          "expected" : "One Apple Park Way",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138002",
+          "expected" : "13800138002",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "One Apple Park Way",
+        "company" : "",
+        "emails" : [
+
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "",
+        "mobile" : [
+          "13800138002"
+        ],
+        "name" : "",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_06_ambiguous",
+      "image" : "card_06_ambiguous.png",
+      "rawText" : "Apple\nOne Apple Park Way\nMobile: 13800138002",
+      "tags" : [
+        "英文",
+        "字段歧义",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Naval Systems Inc.",
+          "expected" : "Naval Systems Inc.",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "grace@navalsystems.com | g.hopper@navy.mil",
+          "expected" : "grace@navalsystems.com | g.hopper@navy.mil",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Principal Engineer",
+          "expected" : "Principal Engineer",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13611112222",
+          "expected" : "13611112222",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Grace Hopper",
+          "expected" : "Grace Hopper",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "010-88886666",
+          "expected" : "010-88886666",
+          "missing" : "",
+          "ok" : true
+        },
+        "website" : {
+          "actual" : "www.navalsystems.com",
+          "expected" : "www.navalsystems.com",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Naval Systems Inc.",
+        "emails" : [
+          "grace@navalsystems.com",
+          "g.hopper@navy.mil"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Principal Engineer",
+        "mobile" : [
+          "13611112222"
+        ],
+        "name" : "Grace Hopper",
+        "phones" : [
+          "010-88886666"
+        ],
+        "website" : "www.navalsystems.com"
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_07_multi_email",
+      "image" : "card_07_multi_email.png",
+      "rawText" : "Grace Hopper\nPrincipal Engineer\nNaval Systems Inc.\nTel: 010-88886666\nMobile: 13611112222\nEmail:grace@navalsystems.com\nEmail:g.hopper@navy.mil\nWebsite: www.navalsystems.com",
+      "tags" : [
+        "英文",
+        "多Email",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "上海市浦东新区世纪大道100号",
+          "expected" : "上海市浦东新区世纪大道100号",
+          "ok" : true
+        },
+        "company" : {
+          "actual" : "远洋贸易集团有限公司",
+          "expected" : "远洋贸易集团有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "chenguohua@yuanyang.com",
+          "expected" : "chenguohua@yuanyang.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "副总经理",
+          "expected" : "副总经理",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13700137001",
+          "expected" : "13700137001",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "陈国华",
+          "expected" : "陈国华",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-65432100",
+          "expected" : "021-65432100",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "上海市浦东新区世纪大道100号",
+        "company" : "远洋贸易集团有限公司",
+        "emails" : [
+          "chenguohua@yuanyang.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "副总经理",
+        "mobile" : [
+          "13700137001"
+        ],
+        "name" : "陈国华",
+        "phones" : [
+          "021-65432100"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_08_zh_exec",
+      "image" : "card_08_zh_exec.png",
+      "rawText" : "陈国华\n副总经理\n市场营销部\n远洋贸易集团有限公司\n座机：021-65432100\n手机：13700137001\n邮箱：chenguohua@yuanyang.com\n地址：上海市浦东新区世纪大道100号",
+      "tags" : [
+        "中文",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Lumen Robotics",
+          "expected" : "Lumen Robotics",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "maya@lumenrobotics.io",
+          "expected" : "maya@lumenrobotics.io",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Co-Founder & CTO",
+          "expected" : "Co-Founder & CTO",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13500135001",
+          "expected" : "13500135001",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Maya Patel",
+          "expected" : "Maya Patel",
+          "ok" : true
+        },
+        "website" : {
+          "actual" : "lumenrobotics.io",
+          "expected" : "lumenrobotics.io",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Lumen Robotics",
+        "emails" : [
+          "maya@lumenrobotics.io"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Co-Founder & CTO",
+        "mobile" : [
+          "13500135001"
+        ],
+        "name" : "Maya Patel",
+        "phones" : [
+
+        ],
+        "website" : "lumenrobotics.io"
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_09_en_startup",
+      "image" : "card_09_en_startup.png",
+      "rawText" : "Maya Patel\nCo-Founder & CTO\nLumen Robotics\nMobile: 13500135001\nEmail:maya@lumenrobotics.io\nWebsite: lumenrobotics.io",
+      "tags" : [
+        "英文",
+        "深色名片",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "中国国际商业银行 上海分行",
+          "expected" : "中国国际商业银行 上海分行",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "wangsiyuan@cib-bank.cn",
+          "expected" : "wangsiyuan@cib-bank.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "高级客户经理",
+          "expected" : "高级客户经理",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138010",
+          "expected" : "13800138010",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "王思远",
+          "expected" : "王思远",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-58889999",
+          "expected" : "021-58889999",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "中国国际商业银行 上海分行",
+        "emails" : [
+          "wangsiyuan@cib-bank.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "高级客户经理",
+        "mobile" : [
+          "13800138010"
+        ],
+        "name" : "王思远",
+        "phones" : [
+          "021-58889999"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_10_bi_bank",
+      "image" : "card_10_bi_bank.png",
+      "rawText" : "王思远\nWang Siyuan\n高级客户经理\n中国国际商业银行 上海分行\nTel: 021-58889999\nMobile: 13800138010\nEmail: wangsiyuan@cib-bank.cn",
+      "tags" : [
+        "双语",
+        "正面"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Bavaria Institute",
+          "expected" : "Bavaria Institute",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "t.muller@bavaria-inst.de",
+          "expected" : "t.muller@bavaria-inst.de",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Head of Research",
+          "expected" : "Head of Research",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13400134001",
+          "expected" : "13400134001",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Thomas Muller",
+          "expected" : "Thomas Muller",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Bavaria Institute",
+        "emails" : [
+          "t.muller@bavaria-inst.de"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Head of Research",
+        "mobile" : [
+          "13400134001"
+        ],
+        "name" : "Thomas Muller",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_11_tilted",
+      "image" : "card_11_tilted.png",
+      "rawText" : "Thomas Muller\nHead of Research\nBavaria Institute\nMobile: 13400134001\nEmail:t.muller@bavaria-inst.de",
+      "tags" : [
+        "英文",
+        "倾斜拍摄"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "比目鱼设计工作室",
+          "expected" : "比目鱼设计工作室",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "zhaomin@bimuyu.design",
+          "expected" : "zhaomin@bimuyu.design",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "设计总监",
+          "expected" : "设计总监",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13700137002",
+          "expected" : "13700137002",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "赵敏",
+          "expected" : "赵敏",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "比目鱼设计工作室",
+        "emails" : [
+          "zhaomin@bimuyu.design"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "设计总监",
+        "mobile" : [
+          "13700137002"
+        ],
+        "name" : "赵敏",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_12_rotated",
+      "image" : "card_12_rotated.png",
+      "rawText" : "赵敏\n设计总监\n比目鱼设计工作室\nMobile: 13700137002\nEmail: zhaomin@bimuyu.design",
+      "tags" : [
+        "中文",
+        "轻微旋转"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "",
+          "expected" : "Skyline Technologies",
+          "ok" : false
+        },
+        "email" : {
+          "actual" : "kevin.zhang@skyline.com",
+          "expected" : "kevin.zhang@skyline.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Technical Director",
+          "expected" : "Technical Director",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13611112233",
+          "expected" : "13611112233",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Kevin Zhang",
+          "expected" : "Kevin Zhang",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "",
+        "emails" : [
+          "kevin.zhang@skyline.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Technical Director",
+        "mobile" : [
+          "13611112233"
+        ],
+        "name" : "Kevin Zhang",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_13_dark_bg",
+      "image" : "card_13_dark_bg.png",
+      "rawText" : "Kevin Zhang\nTechnical Director\nSkyline Technologles\nMobile: 13611112233\nEmail: kevin.zhang@skyline.com",
+      "tags" : [
+        "英文",
+        "深色背景"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "和风教育科技",
+          "expected" : "和风教育科技",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "linxiao@hefeng-edu.cn",
+          "expected" : "linxiao@hefeng-edu.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "人力资源经理",
+          "expected" : "人力资源经理",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139010",
+          "expected" : "13900139010",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "林晓",
+          "expected" : "林晓",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "和风教育科技",
+        "emails" : [
+          "linxiao@hefeng-edu.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "人力资源经理",
+        "mobile" : [
+          "13900139010"
+        ],
+        "name" : "林晓",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_14_light_bg",
+      "image" : "card_14_light_bg.png",
+      "rawText" : "林晓\n人力资源经理\n和风教育科技\nMobile: 13900139010\nEmail: linxiao@hefeng-edu.cn",
+      "tags" : [
+        "中文",
+        "浅色背景"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Milano Trading SRL",
+          "expected" : "Milano Trading SRL",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "sofia@milanotrading.it",
+          "expected" : "sofia@milanotrading.it",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Sales Manager",
+          "expected" : "Sales Manager",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13300133001",
+          "expected" : "13300133001",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Sofia Rossi",
+          "expected" : "Sofia Rossi",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-60001234",
+          "expected" : "021-60001234",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Milano Trading SRL",
+        "emails" : [
+          "sofia@milanotrading.it"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Sales Manager",
+        "mobile" : [
+          "13300133001"
+        ],
+        "name" : "Sofia Rossi",
+        "phones" : [
+          "021-60001234"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_15_shadow",
+      "image" : "card_15_shadow.png",
+      "rawText" : "Sofia Rossi\nSales Manager\nMilano Trading SRL\nTel: 021-60001234\nMobile: 13300133001\nEmail: sofia@milanotrading.it",
+      "tags" : [
+        "英文",
+        "带阴影"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "恒通物流股份有限公司",
+          "expected" : "恒通物流股份有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "liuzhenyu@hengtong-logistics.com",
+          "expected" : "liuzhenyu@hengtong-logistics.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "项目经理",
+          "expected" : "项目经理",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13500135010",
+          "expected" : "13500135010",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "刘振宇",
+          "expected" : "刘振宇",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "恒通物流股份有限公司",
+        "emails" : [
+          "liuzhenyu@hengtong-logistics.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "项目经理",
+        "mobile" : [
+          "13500135010"
+        ],
+        "name" : "刘振宇",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_16_occluded",
+      "image" : "card_16_occluded.png",
+      "rawText" : "刘振宇\n项目经理\n恒通物流股份有限公司\nMobile: 13500135010\nEmail: liuzhenyu@hengtong-logistics.com",
+      "tags" : [
+        "中文",
+        "边缘遮挡"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "BrightWave Media",
+          "expected" : "BrightWave Media",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "emily.carter@brightwave.com",
+          "expected" : "emily.carter@brightwave.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Marketing Lead",
+          "expected" : "Marketing Lead",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138011",
+          "expected" : "13800138011",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Emily Carter",
+          "expected" : "Emily Carter",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "BrightWave Media",
+        "emails" : [
+          "emily.carter@brightwave.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Marketing Lead",
+        "mobile" : [
+          "13800138011"
+        ],
+        "name" : "Emily Carter",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_17_complex_desk",
+      "image" : "card_17_complex_desk.png",
+      "rawText" : "Emily Carter\nMarketing Lead\nBrightWave Media\nMobile: 13800138011\nEmail:emily.carter@brightwave.com",
+      "tags" : [
+        "英文",
+        "复杂桌面背景"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "金淢律师事务所",
+          "expected" : "金诚律师事务所",
+          "ok" : false
+        },
+        "email" : {
+          "actual" : "zhoutianyu@jincheng-law.cn",
+          "expected" : "zhoutianyu@jincheng-law.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "法务顾问",
+          "expected" : "法务顾问",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139011",
+          "expected" : "13900139011",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "周天宇",
+          "expected" : "周天宇",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "010-55556666",
+          "expected" : "010-55556666",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "金淢律师事务所",
+        "emails" : [
+          "zhoutianyu@jincheng-law.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "法务顾问",
+        "mobile" : [
+          "13900139011"
+        ],
+        "name" : "周天宇",
+        "phones" : [
+          "010-55556666"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_18_perspective",
+      "image" : "card_18_perspective.png",
+      "rawText" : "周天宇\n法务顾问\n金淢律师事务所\nTel: 010-55556666\nMobile: 13900139011\nEmail: zhoutianyu@jincheng-law.cn",
+      "tags" : [
+        "中文",
+        "强透视"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Seoul Analytics",
+          "expected" : "Seoul Analytics",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "",
+          "expected" : "daniel.kim@seoulanalytics.kr",
+          "missing" : "daniel.kim@seoulanalytics.kr",
+          "ok" : false
+        },
+        "jobTitle" : {
+          "actual" : "Data Scientist",
+          "expected" : "Data Scientist",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13611112244",
+          "expected" : "13611112244",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Daniel Kim",
+          "expected" : "Daniel Kim",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Seoul Analytics",
+        "emails" : [
+
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Data Scientist",
+        "mobile" : [
+          "13611112244"
+        ],
+        "name" : "Daniel Kim",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_19_blurry",
+      "image" : "card_19_blurry.png",
+      "rawText" : "Daniel Kim\nData Scientist\nSeoul Analytics\nMoble 13611112244|\nEmal\nPweoulanafytics kr",
+      "tags" : [
+        "英文",
+        "拍摄质量较差"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "",
+          "expected" : "东方会计师事务所",
+          "ok" : false
+        },
+        "email" : {
+          "actual" : "",
+          "expected" : "sunya@eastcpa.cn",
+          "missing" : "sunya@eastcpa.cn",
+          "ok" : false
+        },
+        "jobTitle" : {
+          "actual" : "",
+          "expected" : "会计主管",
+          "ok" : false
+        },
+        "mobile" : {
+          "actual" : "",
+          "expected" : "13300133010",
+          "missing" : "13300133010",
+          "ok" : false
+        },
+        "name" : {
+          "actual" : "",
+          "expected" : "孙雅",
+          "ok" : false
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "",
+        "emails" : [
+
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "",
+        "mobile" : [
+
+        ],
+        "name" : "",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_20_lowres",
+      "image" : "card_20_lowres.png",
+      "rawText" : "—\n东方合计影事务商",
+      "tags" : [
+        "中文",
+        "拍摄质量较差"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Praha Logistics",
+          "expected" : "Praha Logistics",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "peter.novak@praha-log.cz",
+          "expected" : "peter.novak@praha-log.cz",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Operations Lead",
+          "expected" : "Operations Lead",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13700137010",
+          "expected" : "13700137010",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Peter Novak",
+          "expected" : "Peter Novak",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Praha Logistics",
+        "emails" : [
+          "peter.novak@praha-log.cz"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Operations Lead",
+        "mobile" : [
+          "13700137010"
+        ],
+        "name" : "Peter Novak",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_21_lowlight",
+      "image" : "card_21_lowlight.png",
+      "rawText" : "Peter Novak\nOperations Lead\nPraha Logistics\nMobile: 13700137010\nEmall:peter.novak@praha-log.cz",
+      "tags" : [
+        "英文",
+        "拍摄质量较差"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "橙色星球文化传媒",
+          "expected" : "橙色星球文化传媒",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "zhengkai@orangestar.media",
+          "expected" : "zhengkai@orangestar.media",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "创始人",
+          "expected" : "创始人",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13500135020",
+          "expected" : "13500135020",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "郑凯",
+          "expected" : "郑凯",
+          "ok" : true
+        },
+        "website" : {
+          "actual" : "orangestar.media",
+          "expected" : "orangestar.media",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "橙色星球文化传媒",
+        "emails" : [
+          "zhengkai@orangestar.media"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "创始人",
+        "mobile" : [
+          "13500135020"
+        ],
+        "name" : "郑凯",
+        "phones" : [
+
+        ],
+        "website" : "orangestar.media"
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_22_logo",
+      "image" : "card_22_logo.png",
+      "rawText" : "郑凯\n创始人\n橙色星球文化传媒\nMobile: 13500135020\nEmail: zhengkai@orangestar.media\nWebsite: orangestar.media",
+      "tags" : [
+        "中文",
+        "复杂Logo背景"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Fischer Advisory",
+          "expected" : "Fischer Advisory",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "nora@fischeradvisory.de",
+          "expected" : "nora@fischeradvisory.de",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Senior Consultant",
+          "expected" : "Senior Consultant",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13611112255",
+          "expected" : "13611112255",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Nora Fischer",
+          "expected" : "Nora Fischer",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-70001234",
+          "expected" : "021-70001234",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Fischer Advisory",
+        "emails" : [
+          "nora@fischeradvisory.de"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Senior Consultant",
+        "mobile" : [
+          "13611112255"
+        ],
+        "name" : "Nora Fischer",
+        "phones" : [
+          "021-70001234"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_23_complex_layout",
+      "image" : "card_23_complex_layout.png",
+      "rawText" : "Mobile\nNora Fischer\n13611112255\nEmail\nSenior Consultant\nnora@fischeradvisory.de\nFischer Advisory\nOffice\n021-70001234",
+      "tags" : [
+        "英文",
+        "复杂版式"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "极光智能科技有限公司",
+          "expected" : "极光智能科技有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "wufan@aurora-ai.com",
+          "expected" : "wufan@aurora-ai.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "高级研发经理",
+          "expected" : "高级研发经理",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138022",
+          "expected" : "13800138022",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "吴凡",
+          "expected" : "吴凡",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "极光智能科技有限公司",
+        "emails" : [
+          "wufan@aurora-ai.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "高级研发经理",
+        "mobile" : [
+          "13800138022"
+        ],
+        "name" : "吴凡",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_24_darkcard",
+      "image" : "card_24_darkcard.png",
+      "rawText" : "吴凡\n高级研发经理\n极光智能科技有限公司\nMobile: 13800138022\nEmail: wufan@aurora-ai.com",
+      "tags" : [
+        "中文",
+        "深色名片"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Global Freight Co.",
+          "expected" : "Global Freight Co.",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "michael.brown@globalfreight.com",
+          "expected" : "michael.brown@globalfreight.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "fax" : {
+          "actual" : "021-12340003",
+          "expected" : "021-12340003",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Regional Manager",
+          "expected" : "Regional Manager",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139022",
+          "expected" : "13900139022",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Michael Brown",
+          "expected" : "Michael Brown",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-12340001 | 021-12340002",
+          "expected" : "021-12340001 | 021-12340002",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Global Freight Co.",
+        "emails" : [
+          "michael.brown@globalfreight.com"
+        ],
+        "faxes" : [
+          "021-12340003"
+        ],
+        "jobTitle" : "Regional Manager",
+        "mobile" : [
+          "13900139022"
+        ],
+        "name" : "Michael Brown",
+        "phones" : [
+          "021-12340001",
+          "021-12340002"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_25_multi_phone",
+      "image" : "card_25_multi_phone.png",
+      "rawText" : "Michael Brown\nRegional Manager\nGlobal Freight Co.\nTel: 021-12340001\nTel: 021-12340002\nMobile: 13900139022\nFax: 021-12340003\nEmail: michael.brown@globalfreight.com",
+      "tags" : [
+        "英文",
+        "多电话"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "广东省广州市天河区珠江新城华夏路8号",
+          "expected" : "广东省广州市天河区珠江新城华夏路8号",
+          "ok" : true
+        },
+        "company" : {
+          "actual" : "华鑫实业有限公司",
+          "expected" : "华鑫实业有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "huangli@huaxin.com.cn",
+          "expected" : "huangli@huaxin.com.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "行政主管",
+          "expected" : "行政主管",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13611112266",
+          "expected" : "13611112266",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "黄丽",
+          "expected" : "黄丽",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "广东省广州市天河区珠江新城华夏路8号",
+        "company" : "华鑫实业有限公司",
+        "emails" : [
+          "huangli@huaxin.com.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "行政主管",
+        "mobile" : [
+          "13611112266"
+        ],
+        "name" : "黄丽",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_26_zh_address",
+      "image" : "card_26_zh_address.png",
+      "rawText" : "黄丽\n行政主管\n华鑫实业有限公司\n手机：13611112266\n邮箱：huangli@huaxin.com.cn\n地址：广东省广州市天河区珠江新城华夏路8号",
+      "tags" : [
+        "中文",
+        "长地址"
+      ]
+    },
+    {
+      "checks" : {
+        "address" : {
+          "actual" : "1200 Market Street, Suite 400",
+          "expected" : "1200 Market Street, Suite 400",
+          "ok" : true
+        },
+        "company" : {
+          "actual" : "Northwind Software",
+          "expected" : "Northwind Software",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "sarah.johnson@northwind.com",
+          "expected" : "sarah.johnson@northwind.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Product Manager",
+          "expected" : "Product Manager",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13700137022",
+          "expected" : "13700137022",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "Sarah Johnson",
+          "expected" : "Sarah Johnson",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "1200 Market Street, Suite 400",
+        "company" : "Northwind Software",
+        "emails" : [
+          "sarah.johnson@northwind.com"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Product Manager",
+        "mobile" : [
+          "13700137022"
+        ],
+        "name" : "Sarah Johnson",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_27_en_address",
+      "image" : "card_27_en_address.png",
+      "rawText" : "Sarah Johnson\nProduct Manager\nNorthwind Software\nMobile: 13700137022\nEmail: sarah.johnson@northwind.com\nAddress: 1200 Market Street, Suite 400",
+      "tags" : [
+        "英文",
+        "英文地址"
+      ]
+    },
+    {
+      "checks" : {
+        "mobile" : {
+          "actual" : "13500135030",
+          "expected" : "13500135030",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "何静",
+          "expected" : "何静",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "",
+        "emails" : [
+
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "",
+        "mobile" : [
+          "13500135030"
+        ],
+        "name" : "何静",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_28_only_name",
+      "image" : "card_28_only_name.png",
+      "rawText" : "何静\nMobile: 13500135030",
+      "tags" : [
+        "中文",
+        "字段缺失"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "Tongji University",
+          "expected" : "Tongji University",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "zhu@tongji.edu.cn",
+          "expected" : "zhu@tongji.edu.cn",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "Professor",
+          "expected" : "Professor",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13800138000",
+          "expected" : "13800138000",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "朱宏明",
+          "expected" : "朱宏明",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "Tongji University",
+        "emails" : [
+          "zhu@tongji.edu.cn"
+        ],
+        "faxes" : [
+
+        ],
+        "jobTitle" : "Professor",
+        "mobile" : [
+          "13800138000"
+        ],
+        "name" : "朱宏明",
+        "phones" : [
+
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_29_mixed",
+      "image" : "card_29_mixed.png",
+      "rawText" : "朱宏明\nProfessor\nTongji University\nMobile: 13800138000\nEmail: zhu@tongji.edu.cn",
+      "tags" : [
+        "中英混排"
+      ]
+    },
+    {
+      "checks" : {
+        "company" : {
+          "actual" : "长江机械制造有限公司",
+          "expected" : "长江机械制造有限公司",
+          "ok" : true
+        },
+        "email" : {
+          "actual" : "xuwenqiang@cj-machine.com",
+          "expected" : "xuwenqiang@cj-machine.com",
+          "missing" : "",
+          "ok" : true
+        },
+        "fax" : {
+          "actual" : "021-88880001",
+          "expected" : "021-88880001",
+          "missing" : "",
+          "ok" : true
+        },
+        "jobTitle" : {
+          "actual" : "销售总监",
+          "expected" : "销售总监",
+          "ok" : true
+        },
+        "mobile" : {
+          "actual" : "13900139033",
+          "expected" : "13900139033",
+          "missing" : "",
+          "ok" : true
+        },
+        "name" : {
+          "actual" : "许文强",
+          "expected" : "许文强",
+          "ok" : true
+        },
+        "officePhone" : {
+          "actual" : "021-88880000",
+          "expected" : "021-88880000",
+          "missing" : "",
+          "ok" : true
+        }
+      },
+      "fields" : {
+        "address" : "",
+        "company" : "长江机械制造有限公司",
+        "emails" : [
+          "xuwenqiang@cj-machine.com"
+        ],
+        "faxes" : [
+          "021-88880001"
+        ],
+        "jobTitle" : "销售总监",
+        "mobile" : [
+          "13900139033"
+        ],
+        "name" : "许文强",
+        "phones" : [
+          "021-88880000"
+        ],
+        "website" : ""
+      },
+      "hallucinations" : [
+
+      ],
+      "id" : "card_30_fax",
+      "image" : "card_30_fax.png",
+      "rawText" : "许文强\n销售总监\n长江机械制造有限公司\n总机：021-88880000\n手机：13900139033\n传真：021-88880001\nEmail: xuwenqiang@cj-machine.com",
+      "tags" : [
+        "中文",
+        "传真"
+      ]
+    }
+  ],
+  "fieldAccuracy" : [
+    {
+      "accuracy" : 1,
+      "correct" : 6,
+      "field" : "address",
+      "total" : 6
+    },
+    {
+      "accuracy" : 0.8928571428571429,
+      "correct" : 25,
+      "field" : "company",
+      "total" : 28
+    },
+    {
+      "accuracy" : 0.92592592592592593,
+      "correct" : 25,
+      "field" : "email",
+      "total" : 27
+    },
+    {
+      "accuracy" : 1,
+      "correct" : 3,
+      "field" : "fax",
+      "total" : 3
+    },
+    {
+      "accuracy" : 0.96296296296296291,
+      "correct" : 26,
+      "field" : "jobTitle",
+      "total" : 27
+    },
+    {
+      "accuracy" : 0.96666666666666667,
+      "correct" : 29,
+      "field" : "mobile",
+      "total" : 30
+    },
+    {
+      "accuracy" : 0.96551724137931039,
+      "correct" : 28,
+      "field" : "name",
+      "total" : 29
+    },
+    {
+      "accuracy" : 1,
+      "correct" : 9,
+      "field" : "officePhone",
+      "total" : 9
+    },
+    {
+      "accuracy" : 1,
+      "correct" : 4,
+      "field" : "website",
+      "total" : 4
+    }
+  ],
+  "generatedAt" : "2026-11-06T05:15:16Z",
+  "groups" : {
+    "中文" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 4,
+        "total" : 4
+      },
+      "company" : {
+        "accuracy" : 0.83333333333333337,
+        "correct" : 10,
+        "total" : 12
+      },
+      "email" : {
+        "accuracy" : 0.91666666666666663,
+        "correct" : 11,
+        "total" : 12
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 0.91666666666666663,
+        "correct" : 11,
+        "total" : 12
+      },
+      "mobile" : {
+        "accuracy" : 0.92307692307692313,
+        "correct" : 12,
+        "total" : 13
+      },
+      "name" : {
+        "accuracy" : 0.92307692307692313,
+        "correct" : 12,
+        "total" : 13
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 3,
+        "total" : 3
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "中英混排" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "传真" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "倾斜拍摄" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "双语" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      }
+    },
+    "复杂Logo背景" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "复杂桌面背景" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "复杂版式" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "多Email" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "多电话" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      }
+    },
+    "字段歧义" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "字段缺失" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      }
+    },
+    "带阴影" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "强透视" : {
+      "company" : {
+        "accuracy" : 0,
+        "correct" : 0,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "拍摄质量较差" : {
+      "company" : {
+        "accuracy" : 0.66666666666666663,
+        "correct" : 2,
+        "total" : 3
+      },
+      "email" : {
+        "accuracy" : 0.33333333333333331,
+        "correct" : 1,
+        "total" : 3
+      },
+      "jobTitle" : {
+        "accuracy" : 0.66666666666666663,
+        "correct" : 2,
+        "total" : 3
+      },
+      "mobile" : {
+        "accuracy" : 0.66666666666666663,
+        "correct" : 2,
+        "total" : 3
+      },
+      "name" : {
+        "accuracy" : 0.66666666666666663,
+        "correct" : 2,
+        "total" : 3
+      }
+    },
+    "正面" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 4,
+        "total" : 4
+      },
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 9,
+        "total" : 9
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 8,
+        "total" : 8
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 8,
+        "total" : 8
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 10,
+        "total" : 10
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 9,
+        "total" : 9
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 4,
+        "total" : 4
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 3,
+        "total" : 3
+      }
+    },
+    "浅色背景" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "深色名片" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "深色背景" : {
+      "company" : {
+        "accuracy" : 0,
+        "correct" : 0,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "竖版" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "英文" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 2,
+        "total" : 2
+      },
+      "company" : {
+        "accuracy" : 0.92307692307692313,
+        "correct" : 12,
+        "total" : 13
+      },
+      "email" : {
+        "accuracy" : 0.91666666666666663,
+        "correct" : 11,
+        "total" : 12
+      },
+      "fax" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 12,
+        "total" : 12
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 14,
+        "total" : 14
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 13,
+        "total" : 13
+      },
+      "officePhone" : {
+        "accuracy" : 1,
+        "correct" : 4,
+        "total" : 4
+      },
+      "website" : {
+        "accuracy" : 1,
+        "correct" : 3,
+        "total" : 3
+      }
+    },
+    "英文地址" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "轻微旋转" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "边缘遮挡" : {
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    },
+    "长地址" : {
+      "address" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "company" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "email" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "jobTitle" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "mobile" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      },
+      "name" : {
+        "accuracy" : 1,
+        "correct" : 1,
+        "total" : 1
+      }
+    }
+  },
+  "hallucinationCount" : 0
+}
