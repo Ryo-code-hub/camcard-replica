@@ -6,6 +6,9 @@ struct CardListView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showScanner = false
     @State private var showTagManager = false
+    /// 左滑删除先进入待确认状态：用户确认后才真正落库删除
+    @State private var pendingDeletion: [BusinessCard] = []
+    @State private var showDeleteConfirm = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -56,6 +59,17 @@ struct CardListView: View {
             Button("好的", role: .cancel) {}
         } message: {
             Text(store.lastErrorMessage ?? "")
+        }
+        // 居中弹窗：两个按钮分别是「取消」和「删除」，降低误删风险
+        .alert(deleteTitle, isPresented: $showDeleteConfirm) {
+            Button("取消", role: .cancel) {
+                pendingDeletion = []
+            }
+            Button("删除", role: .destructive) {
+                deletePendingCards()
+            }
+        } message: {
+            Text(deleteMessage)
         }
     }
 
@@ -128,11 +142,36 @@ struct CardListView: View {
         )
     }
 
+    /// 左滑「删除」只记录待删名片并弹确认框，不在滑动回调里直接删除。
     private func deleteCards(at offsets: IndexSet) {
         let cards = store.filteredCards
-        for index in offsets where cards.indices.contains(index) {
-            store.delete(cards[index])
+        let selected = offsets.compactMap { index in
+            cards.indices.contains(index) ? cards[index] : nil
         }
+        guard !selected.isEmpty else { return }
+        pendingDeletion = selected
+        showDeleteConfirm = true
+    }
+
+    private func deletePendingCards() {
+        let cards = pendingDeletion
+        pendingDeletion = []
+        for card in cards {
+            store.delete(card)
+        }
+    }
+
+    private var deleteTitle: String {
+        pendingDeletion.count > 1
+            ? "确定删除这 \(pendingDeletion.count) 张名片吗？"
+            : "确定删除这张名片吗？"
+    }
+
+    private var deleteMessage: String {
+        if pendingDeletion.count == 1, let card = pendingDeletion.first {
+            return "「\(card.displayName)」及其名片图片将从本机删除，删除后无法恢复。"
+        }
+        return "删除后无法恢复，关联的名片图片与字段会一起移除。"
     }
 }
 

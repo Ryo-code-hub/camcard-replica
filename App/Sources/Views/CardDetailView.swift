@@ -71,14 +71,18 @@ struct CardDetailView: View {
         .sheet(isPresented: $showShareSheet) {
             ActivityView(items: shareItems)
         }
-        .confirmationDialog("确定删除这张名片吗？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+        .alert("确定删除这张名片吗？", isPresented: $showDeleteConfirm) {
+            Button("取消", role: .cancel) {}
             Button("删除", role: .destructive) {
                 if let card {
                     store.delete(card)
                 }
                 dismiss()
             }
-            Button("取消", role: .cancel) {}
+        } message: {
+            if let card {
+                Text("「\(card.displayName)」及其名片图片将从本机删除，删除后无法恢复。")
+            }
         }
     }
 

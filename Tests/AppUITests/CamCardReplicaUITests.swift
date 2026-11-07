@@ -145,8 +145,27 @@ final class CamCardReplicaUITests: XCTestCase {
 
     func testD_DeleteCard() throws {
         ensureCardExists()
-        clearAllCards()
-        XCTAssertTrue(app.staticTexts["还没有名片"].waitForExistence(timeout: 10), "删除后没有回到空状态")
+
+        // 1. 左滑 → 删除：必须先弹确认框，不能直接删
+        app.cells.element(boundBy: 0).swipeLeft()
+        app.buttons["删除"].tap()
+        let dialog = deleteConfirmationAlert()
+        XCTAssertTrue(dialog.waitForExistence(timeout: 5), "左滑删除没有弹出确认框")
+        snip("14a-删除确认框")
+
+        // 2. 取消：名片应保留
+        dialog.buttons["取消"].tap()
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 5), "取消删除后名片不应消失")
+
+        // 3. 再左滑 → 删除 → 确认：名片消失并回到空态
+        // 取消后行会恢复原状，这里不要再 swipeRight，否则会被识别成点击并进入详情
+        sleep(1)
+        app.cells.element(boundBy: 0).swipeLeft()
+        app.buttons["删除"].tap()
+        let confirmDialog = deleteConfirmationAlert()
+        XCTAssertTrue(confirmDialog.waitForExistence(timeout: 5), "第二次删除没有弹出确认框")
+        confirmDialog.buttons["删除"].tap()
+        XCTAssertTrue(app.staticTexts["还没有名片"].waitForExistence(timeout: 10), "确认删除后没有回到空状态")
         snip("14-删除后空状态")
     }
 
@@ -344,7 +363,22 @@ final class CamCardReplicaUITests: XCTestCase {
             let deleteButton = app.buttons["删除"].exists ? app.buttons["删除"] : app.buttons["Delete"]
             guard deleteButton.waitForExistence(timeout: 3) else { return }
             deleteButton.tap()
+
+            // 左滑删除现在会先弹确认框，必须再点一次「删除」才真正删除
+            let dialog = deleteConfirmationAlert()
+            guard dialog.waitForExistence(timeout: 5) else { return }
+            dialog.buttons["删除"].tap()
+            sleep(1)
         }
+    }
+
+    /// 左滑删除的确认弹窗：居中的 Alert，XCUITest 里是 app.alerts。兜底 sheets 只防系统版本差异。
+    private func deleteConfirmationAlert() -> XCUIElement {
+        let alert = app.alerts.firstMatch
+        if alert.waitForExistence(timeout: 5) {
+            return alert
+        }
+        return app.sheets.firstMatch
     }
 
     /// 表单输入框：多行 TextField（axis: .vertical）在无障碍树里是 textView，单行是 textField。
