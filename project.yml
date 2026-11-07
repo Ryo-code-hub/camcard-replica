@@ -11,9 +11,14 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    CODE_SIGNING_ALLOWED: "NO"
-    CODE_SIGNING_REQUIRED: "NO"
-    CODE_SIGN_IDENTITY: ""
+    # 模拟器不需要签名；真机交给 Xcode 的自动签名（选好 Team 后即可安装）
+    CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: "NO"
+    CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]: "NO"
+    CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: ""
+    CODE_SIGN_STYLE: "Automatic"
+    # 真机签名：在 Xcode 的 Signing & Capabilities 里选 Team 即可；
+    # 若希望重新 xcodegen generate 后仍保留，取消下一行注释并填入你的 Team ID
+    # DEVELOPMENT_TEAM: "XXXXXXXXXX"
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
 packages:
   CardCore:
