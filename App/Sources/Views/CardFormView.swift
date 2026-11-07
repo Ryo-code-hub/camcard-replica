@@ -48,6 +48,8 @@ struct CardFormView: View {
                 TextField("备注", text: $draft.notes, axis: .vertical)
             }
         }
+        // 表单较长：向下滚动时收起键盘，避免下方输入框被键盘挡住、点击落空
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(mode.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -1,4 +1,5 @@
 import XCTest
+import CoreGraphics
 
 /// 端到端 UI 冒烟测试：真实驱动模拟器里的 App（扫描 → 确认 → 保存 → 详情 → 编辑 → 标签 → 搜索 → 导出 → 删除）。
 /// 每个用例自带前置状态，互不依赖。
@@ -76,9 +77,17 @@ final class CamCardReplicaUITests: XCTestCase {
         tagField.tap()
         tagField.typeText("vip,client")
 
+        // 先滚动一下让表单收起键盘：否则「备注」在小屏上会被键盘压住，
+        // 点击无法把焦点从标签框转过去，typeText 会报 "keyboard focus"。
+        app.swipeUp()
+        pause(0.6)
+
         let notesField = formField("备注")
-        XCTAssertTrue(scrollTo(notesField), "编辑表单里找不到「备注」输入框")
-        notesField.tap()
+        XCTAssertTrue(scrollAboveKeyboard(notesField), "编辑表单里找不到「备注」输入框，或它被软键盘遮住")
+        // 多行 TextField 在无障碍树里带一条「水平滚动条」覆盖层，点在正中会被它吃掉，
+        // 改点输入框上部，确保焦点落到输入框本身。
+        notesField.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        pause(0.4)
         notesField.typeText("note from uitest")
         snip("07-编辑名片")
 
@@ -352,6 +361,23 @@ final class CamCardReplicaUITests: XCTestCase {
         while !(element.exists && element.isHittable) && attempts < maxSwipes {
             app.swipeUp()
             attempts += 1
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// 滚动到元素可点击，并且不被软键盘遮住。
+    /// 只用 isHittable 不够：键盘已经弹出时，表单下方的输入框仍可能被判定为 hittable，
+    /// 点击会落在键盘上，随后 typeText 报 “Neither element nor any descendant has keyboard focus”。
+    @discardableResult
+    private func scrollAboveKeyboard(_ element: XCUIElement, maxSwipes: Int = 8) -> Bool {
+        for _ in 0..<maxSwipes {
+            guard element.exists else { return false }
+            let keyboard = app.keyboards.firstMatch
+            let keyboardTop = keyboard.exists ? keyboard.frame.minY : CGFloat.greatestFiniteMagnitude
+            if element.isHittable && element.frame.maxY <= keyboardTop - 8 {
+                return true
+            }
+            app.swipeUp()
         }
         return element.exists && element.isHittable
     }
