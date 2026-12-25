@@ -13,7 +13,7 @@ concurrency:
 jobs:
   verify:
     name: Core, OCR eval, build & Simulator tests
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
