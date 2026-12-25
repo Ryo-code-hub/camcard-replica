@@ -11,62 +11,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  core-tests:
-    name: Core unit tests (CardCore)
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Swift version
-        run: swift --version
-      - name: Run CardCore tests
-        run: swift test --package-path Core
-
-  simulator-build:
-    name: Build iOS app (Simulator)
+  verify:
+    name: Core, OCR eval, build & Simulator tests
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode version
+
+      - name: Toolchain info
         run: |
+          swift --version
           xcodebuild -version
-          xcrun simctl list runtimes
-      - name: Install XcodeGen
+
+      - name: Run CardCore unit tests
+        run: swift test --package-path Core
+
+      - name: Run OCR accuracy evaluation (Vision + FieldParser)
         run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
-          fi
-          xcodegen --version
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Build app for iOS Simulator
-        run: |
-          set -o pipefail
-          mkdir -p build
-          xcodebuild -project CamCardReplica.xcodeproj -scheme CamCardReplica -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build/build.log
-      - name: Upload build logs
+          swift run --package-path Core OCREval sample_data artifacts/ocr_eval.json
+          cat artifacts/ocr_eval.md >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/ocr_eval.md
+
+      - name: Upload OCR evaluation artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: simulator-build-logs
-          path: build/build.log
+          name: ocr-eval
+          path: artifacts/
           if-no-files-found: ignore
 
-  app-tests:
-    name: App unit & UI tests (Simulator)
-    runs-on: macos-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install XcodeGen
+      - name: Install XcodeGen and generate Xcode project
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
           xcodegen --version
-      - name: Generate Xcode project
-        run: xcodegen generate
+          xcodegen generate
+
       - name: Select and boot iPhone Simulator
         run: |
           SIM_ID="$(python3 -c '
@@ -92,6 +73,7 @@ jobs:
           xcrun simctl boot "$SIM_ID" || true
           xcrun simctl bootstatus "$SIM_ID" -b
           bash scripts/seed_simulator_photos.sh "$SIM_ID"
+
       - name: Run app unit & UI tests
         run: |
           set -o pipefail
@@ -103,6 +85,7 @@ jobs:
             -derivedDataPath build \
             -resultBundlePath build/AppTests.xcresult \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/app-tests.log
+
       - name: Export UI test screenshots
         if: always()
         run: |
@@ -138,38 +121,19 @@ jobs:
           print(f"Exported {copied} UI test screenshots")
           '
           ls -lh build/screenshots_uitest
-      - name: Upload test logs and screenshots
+
+      - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-test-logs
-          path: |
-            build/app-tests.log
+          path: build/app-tests.log
           if-no-files-found: ignore
+
       - name: Upload UI test screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: uitest-screenshots
           path: build/screenshots_uitest/*.png
-          if-no-files-found: ignore
-
-  ocr-eval:
-    name: OCR accuracy evaluation (Vision + FieldParser)
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run OCR evaluation on synthetic card set
-        run: |
-          swift run --package-path Core OCREval sample_data artifacts/ocr_eval.json
-      - name: Publish summary
-        run: |
-          cat artifacts/ocr_eval.md >> $GITHUB_STEP_SUMMARY
-          cat artifacts/ocr_eval.md
-      - name: Upload OCR evaluation artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ocr-eval
-          path: artifacts/
           if-no-files-found: ignore

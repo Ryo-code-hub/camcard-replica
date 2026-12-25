@@ -172,7 +172,7 @@ func runOCR(on url: URL) throws -> [OCRTextBlock] {
     var bestBlocks = try runVisionOCR(on: cgImage)
     var bestScore = ocrQualityScore(bestBlocks)
     let meanConf = bestBlocks.isEmpty ? 0 : bestBlocks.reduce(0.0) { $0 + $1.confidence } / Double(bestBlocks.count)
-    let needsExtraPass = min(cgImage.width, cgImage.height) < 1000 || bestBlocks.count < 4 || meanConf < 0.80
+    let needsExtraPass = min(cgImage.width, cgImage.height) < 400 || bestBlocks.count < 4 || meanConf < 0.78
 
     if needsExtraPass, let enhanced = preprocessForOCR(cgImage),
        let enhancedBlocks = try? runVisionOCR(on: enhanced) {
@@ -191,7 +191,8 @@ func runOCR(on url: URL) throws -> [OCRTextBlock] {
                 bestScore = score
             }
         }
-        if min(rectified.width, rectified.height) < 1000,
+        let rectMeanConf = bestBlocks.isEmpty ? 0 : bestBlocks.reduce(0.0) { $0 + $1.confidence } / Double(bestBlocks.count)
+        if (min(rectified.width, rectified.height) < 400 || rectMeanConf < 0.78),
            let enhancedRect = preprocessForOCR(rectified),
            let enhancedRectBlocks = try? runVisionOCR(on: enhancedRect) {
             let score = ocrQualityScore(enhancedRectBlocks)

@@ -41,7 +41,7 @@ final class VisionOCRService: OCRService {
                     let meanConf = Self.meanConfidence(initialBlocks)
                     var bestBlocks = initialBlocks
 
-                    if minSide < 1000 || initialBlocks.count < 4 || meanConf < 0.80,
+                    if minSide < 400 || initialBlocks.count < 4 || meanConf < 0.78,
                        let preprocessed = Self.preprocessForOCR(cgImage),
                        let enhancedBlocks = try? Self.performVisionOCR(on: preprocessed) {
                         if Self.qualityScore(enhancedBlocks) > Self.qualityScore(bestBlocks) {
