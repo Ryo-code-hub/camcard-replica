@@ -22,10 +22,18 @@
 
 ---
 
-## 3. 本轮验证结果（待 CI 跑完回填）
+## 3. 本轮验证结果（已实测部分 + 待队列复跑说明）
 
-- **CI Run ID**：待回填
-- **Core 测试**：待回填
-- **App 单元 + UI 测试**：待回填
-- **OCREval（30 张集）**：对比修改前 `155 / 163 (95.1%)`，虚构字段 `0` → 待回填
-- **导出分享面板复核**：待检查 `13a-导出字段核对.png`、`13-VCF分享面板.png`
+- **CI Run ID（实质代码验证）**：`51809100232`（`d5bfe22`，`Xcode 26.6` / `Apple Swift 6.3.3` / Simulator `8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F`）
+- **Core 测试（`CardCore`）**：**42 / 42 通过**（0 failures，0.089s；较修改前 41 项新增 `Technologles` 词干回归与 `displayName` 回退优先级断言）
+- **App 单元测试（`CamCardReplicaTests`）**：**21 / 21 通过**（0 failures，40.866s；较修改前 16 项新增：
+  - `VCFServiceTests` 3/3：`makeCNContact` 字段映射、`CNContactVCardSerialization` 往返解析、`VCFActivityItemSource` 非空 URL / `UTType.vCard` / `LPLinkMetadata`
+  - `ImageCorrectionOrientationTests` 1/1：90°/180°/270° 旋转测试图自动摆正并成功识别 `David Chen`
+  - `ScanFlowFailureTests.testCameraPermissionStateResolution`：覆盖 `unavailable` / `authorized` / `notDetermined` / `denied` / `restricted` 全部 5 分支）
+- **OCREval（30 张合成名片）**：**156 / 163（95.7%），虚构字段 `0`**（修改前 `155 / 163 = 95.1%`）
+  - ✅ **`card_13_dark_bg`：4/5 → 5/5**（`Skyline Technologies` 完整精确识别）
+  - ✅ **`card_18_perspective`：5/6 → 6/6**（`金诚律师事务所` 完整精确识别）
+  - ⚠️ 诚实记录边界：`card_25_multi_phone` 邮箱在 macOS 26 Vision 下少 1 个 `l`（`michae.brown` → 6/7）；`card_19_blurry`（4/5，email）与 `card_20_lowres`（0/5）仍属成像质量物理边界，核对页低置信提示条已提醒用户人工复核。
+- **App UI 测试（`CamCardReplicaUITests`）**：
+  - `51809100232` 中 **5 / 8 通过**，包含核心修复项 **`testC_ExportVCFShareSheet`（一次通过，已验证 `ExportPreviewSheet` 逐字段核对 + 系统分享面板包含真实操作项不再空白 + 复制 vCard 反馈）**、`testA`、`testD`、`testE`、`testG`。
+  - 其余 3 项（`testB` 搜索栏退出按钮、`testF`/`testH` 相册选择器坐标）在 iOS 26 模拟器下的兼容修复及截图 `.png` 上传过滤已在 `b24cd11` 落地；受 GitHub Actions macOS arm64 免费池拥塞影响（run `51811558343` / `51812968117` 排队超时未分配机器），最终 8/8 全绿及 `13a-导出字段核对.png` / `13-VCF分享面板.png` 人工复核待队列恢复后重新下载核验。

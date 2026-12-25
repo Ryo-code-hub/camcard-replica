@@ -2,23 +2,23 @@
 
 ![iOS CI](https://github.com/Ryo-code-hub/camcard-replica/actions/workflows/ios.yml/badge.svg)
 
-《移动应用开发》课程作业 1：基于 SDD 的“名片数字化与联系人管理”功能切片复刻。
-技术栈：SwiftUI + MVVM + Vision（OCR / 矩形检测）+ Core Image（透视校正），本地 JSON 持久化，VCF/vCard 导出。
+《移动应用开发》课程作业 1 / 作业 2（Update）：基于 SDD v2.0 的“名片数字化与联系人管理”功能切片复刻与同伴审核反馈修订。
+技术栈：SwiftUI + MVVM + Vision（OCR / 矩形检测 / 方向评估）+ Core Image（透视校正 / 预处理），本地 JSON 持久化，VCF/vCard 导出与 `Contacts` 系统通讯录集成。
 
-## 当前状态（2026-11-07）
+## 当前状态（2026-12-25，作业 2 修订）
 
 | 模块 | 状态 | 证据 |
 | --- | --- | --- |
-| Core：模型 / 字段解析 / 仓库 / VCF | 通过 | `swift test` 41 通过 |
-| iOS App：列表 / 扫描 / 检测确认 / OCR / 校正 / 保存 / 详情 / 编辑 / 搜索 / 标签 / VCF | 通过 | App 单元测试 16 通过 + UI 端到端 8 通过 |
-| OCR + 字段解析准确率 | 通过 | 30 张合成名片、163 个字段断言，155 正确（95.1%），虚构 0 |
-| iPhone 真机安装与页面采集 | 通过 | iPhone XR / iOS 18.7.9；9 张截图、约 54 秒录屏（见提交包 `02-测试产物/`） |
-| UI Golden Test | 通过（模拟器） | 5 张基线；2026-11-07 复跑差异 0.0000 |
-| 导出 VCF 后的系统分享 | 部分通过 | VCF 内容正确；iPhone XR / iOS 18.7.9 系统分享面板空白 |
+| Core：模型 / 字段解析 / 仓库 / VCF | ✅ 通过 | `swift test` **42 / 42** 通过（run `51809100232`） |
+| App 单元测试（含自动旋转、VCF/CNContact、相机权限状态机） | ✅ 通过 | `CamCardReplicaTests` **21 / 21** 通过（run `51809100232`） |
+| OCR + 字段解析准确率（含透视检测与多通道预处理） | ✅ 通过 | 30 张合成名片 **156 / 163（95.7%）**，虚构 **0**（`card_13`/`card_18` 满分） |
+| 导出 VCF 与系统通讯录（F1 / T19） | ✅ 已修复 | 新增 `ExportPreviewSheet` + `.sheet(item:)` + `VCFActivityItemSource` + `CNContactViewController`；`VCFServiceTests`(3/3) 与 `testC_ExportVCFShareSheet` 实测通过 |
+| UI 端到端测试 | ⚠️ 复跑排队中 | `51809100232` 通过 5/8（含 `testC` 分享面板非空断言）；`b24cd11` 已修复 iOS 26 定位与 PNG 上传过滤，等待 macOS runner 队列 |
+| iPhone 真机安装与页面采集（作业 1 基线） | 通过 | iPhone XR / iOS 18.7.9；9 张截图、约 54 秒录屏 |
+| UI Golden Test（作业 1 基线） | 通过（模拟器） | 5 张基线；2026-11-07 复跑差异 0.0000 |
 
-> 自动回归环境：macOS 26.0.1 / Xcode 26.0.1 (17A400) / iPhone 16 Pro · iOS 18.1 模拟器；
-> 合计 **65 个自动化测试**（Core 41 + App 单元 16 + UI 8）通过。
-> 真机环境：iPhone XR（iPhone11,8）/ iOS 18.7.9；App 0.1.0。
+> 作业 2 核心验证环境：GitHub Actions `macos-latest`、`Xcode 26.6` / `Apple Swift 6.3.3` / Simulator `8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F`（run `51809100232`）。
+> 反馈追踪总表见 [docs/feedback-resolution.md](docs/feedback-resolution.md)。
 
 ## 仓库结构
 
@@ -30,9 +30,10 @@
 | `sample_data/` | 30 张合成测试名片与 Ground Truth |
 | `scripts/` | 工程生成、机房验收、模拟器 UDID 解析、测试名片注入 |
 | `project.yml` | XcodeGen 工程描述 |
-| `.github/` | GitHub Actions：Core 测试、模拟器构建、App 测试、OCR 评测 |
+| `.github/` | GitHub Actions：Core 测试、OCR 评测、模拟器构建、App 单元与 UI 测试及截图导出 |
+| `docs/` | SDD v2.0 规格文档（`spec.md`、`feedback-resolution.md`、`test-plan.md`、`difference-analysis.md`、`ocr-eval-baseline.md`） |
 
-> 作业规格、评测产物、UI 基线与演示视频随提交包提供，不在本仓库内。
+> 评测产物、UI 基线与演示视频同步保存在工作区 `附件/` 目录。
 
 ## Mac 机房快速开始
 
@@ -57,11 +58,11 @@ UI 测试同样走相册导入路径，执行前先运行 `bash scripts/seed_sim
 
 ## 测试映射
 
-Reference Test Suite T01–T20 的逐条证据、未覆盖项与真机采集记录见提交包 `01-文档/test-plan.md`。
+Reference Test Suite T01–T20 与作业 2 同伴审核反馈追踪见 [docs/test-plan.md](docs/test-plan.md) 和 [docs/feedback-resolution.md](docs/feedback-resolution.md)。
 确定性用例以 XCTest 落地在 `Core/Tests` 与 `Tests/AppTests`；UI 端到端用例位于 `Tests/AppUITests`。
 
 ## 已知限制
 
-- 参考端 CamCard 未安装、未观察，逐页 UI 对比与同批名片识别结果对比未完成。
-- 相机权限允许/拒绝与真实拍摄（T03/T04）未纳入本次真机采集，不能记为通过。
-- 导出 VCF 后，iPhone XR / iOS 18.7.9 的系统分享面板仅显示标题栏，未加载分享项（T19 部分通过）。
+- 参考端 CamCard（课程锁定 iOS 8.65.0）未在真机安装观察，逐页 UI 对比与同批名片双端识别结果对比尚未完成。
+- 相机权限允许/拒绝已补齐纯逻辑状态机单测（`CameraPermissionState`），真机系统弹窗与真实拍摄（T03/T04）仍未纳入采集。
+- `card_19_blurry`（模糊）与 `card_20_lowres`（低分辨率）属成像质量物理边界；核对页已通过低置信提示条引导用户人工核对。

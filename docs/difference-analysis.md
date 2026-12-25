@@ -45,3 +45,15 @@
 | --- | --- | --- | --- |
 | UI 测试误报「没有识别到文字」 | 全量 UI 测试在 18.1 模拟器上全部卡在 OCR 之后 | 本机同时有 iPhone 16 Pro / 18.1 与 / 18.3；测试名片被注入 18.3，测试却跑在 18.1，照片选择器点到了系统示例风景照 | 新增 `scripts/resolve_simulator.sh` 统一解析 UDID；`seed_simulator_photos.sh`、`ui_golden_test.sh`、`record_demo.sh` 全部改用 UDID；复跑后 UI 用例恢复通过 |
 | 工具链变化 | 项目最初记录为 Xcode 16.0 / iOS 18.0 | 复验机器已升级到 Xcode 26.0.1 / iOS 18.1 | 全量测试在 26.0.1 / 18.1 上重跑；文档与报告统一写“开发期 + 复验期”两套环境 |
+
+## 2026-12-25 作业 2（Update）修订补记
+
+针对三份匿名同伴审核反馈（`2451316-同伴审核报告.docx`、`2453201_石钫宇_CamCard同行审核.pdf`、`2453201项目运行测试与完成情况评价.docx`），详见 [feedback-resolution.md](feedback-resolution.md)：
+
+| 编号 | 原差异 | 处置与最新状态 |
+| :---: | :--- | :--- |
+| **F1** | 导出 VCF 分享面板空白、缺少字段核对与系统通讯录映射 | 已定位 SwiftUI `.sheet(isPresented:)` 捕获空 `shareItems` 竞态，改为 `.sheet(item:)` + `VCFActivityItemSource`（含 `UTType.vCard` 与 `LPLinkMetadata`）+ 新增 `ExportPreviewSheet` 逐字段核对页 + `CNContactViewController` 系统通讯录预览/保存。`VCFServiceTests`（3/3）与 `testC_ExportVCFShareSheet`（断言非空操作项）均在 CI run `51809100232` 通过。 |
+| **F2** | 校正只做透视拉正，不做 90°/180°/270° 自动/手动旋转 | 已在 `ImageCorrectionService` 新增 `rotate` 与 `autoOrient`，在 `CropEditorView` 新增左右 90° 旋转按钮。`ImageCorrectionOrientationTests` 实测 90°/180°/270° 旋转图自动摆正并恢复 `David Chen`。 |
+| **F3** | 空姓名静默保存并回退占位名「未命名名片」 | `CardFormView` 已阻止全空保存并在仅姓名为空时弹二次确认；`BusinessCard.displayName` 改为 `name → company → primaryPhone → primaryEmail → 未命名名片`。 |
+| **F4** | 暗底/强透视/模糊/低分辨率 OCR 误差及缺低置信提示 | `OCRService` / `OCREval` 新增透视拉正与 Core Image 多通道预处理，`FieldParser` 补齐 `technolog` 词干，`CardFormView` 增加低置信行（`< 0.75`）提示条。`OCREval` 提升至 **156/163（95.7%，0 虚构）**，`card_13_dark_bg` 与 `card_18_perspective` 均为满分。 |
+| **F5** | 无真机相机权限/参考端对照未完成 | 补齐 `CameraPermissionState` 全分支单测与仓库内 `docs/` 规格文档；参考端 CamCard（锁定 iOS 8.65.0）实机逐页对照与真机拍摄仍如实登记为未验证边界。 |

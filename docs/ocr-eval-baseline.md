@@ -5,8 +5,8 @@
 > `swift run --package-path Core OCREval sample_data ../附件/02-测试产物/ocr_eval_30.json`
 > 完整结果：`附件/02-测试产物/ocr_eval_30.json` / `.md`（由脚本生成，可直接作为作业附件）
 >
-> 复验记录：2026-11-06 在 Xcode 16.0 上首次得到 155/163；2026-11-07 在 Xcode 26.0.1 上重跑，
-> 逐字段结果**完全一致**（155/163，虚构 0），说明该基线在两次工具链下稳定。
+> 复验记录：2026-11-06 在 Xcode 16.0 上首次得到 155/163；2026-11-07 在 Xcode 26.0.1 上重跑为 155/163；
+> **2026-12-25 作业 2 修订**（GitHub Actions `macos-latest`，`Xcode 26.6` / `Apple Swift 6.3.3`，run `51809100232`）接入透视检测、Core Image 低置信放大锐化多通道预处理与 `technolog` 词干容错后，提升至 **156/163（95.7%），虚构 0**（`card_13_dark_bg` 与 `card_18_perspective` 修复为满分；完整结果已同步至 `附件/02-测试产物/ocr_eval_30.json` / `.md`）。
 
 ## 一、数据集
 
