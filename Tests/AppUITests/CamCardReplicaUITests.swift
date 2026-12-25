@@ -122,7 +122,7 @@ final class CamCardReplicaUITests: XCTestCase {
         app.searchFields.firstMatch.typeText("zzzz")
         XCTAssertTrue(app.staticTexts["没有匹配的名片"].waitForExistence(timeout: 5), "无结果占位没有出现")
         snip("12-搜索无结果")
-        app.buttons["取消"].firstMatch.tap()
+        dismissSearchBar()
     }
 
     func testC_ExportVCFShareSheet() throws {
@@ -269,8 +269,10 @@ final class CamCardReplicaUITests: XCTestCase {
         app.searchFields.firstMatch.tap()
         app.searchFields.firstMatch.typeText("David")
         pause(1.5)
-        app.searchFields.firstMatch.buttons.firstMatch.tap()
-        app.buttons["取消"].firstMatch.tap()
+        if app.searchFields.firstMatch.buttons.firstMatch.exists {
+            app.searchFields.firstMatch.buttons.firstMatch.tap()
+        }
+        dismissSearchBar()
         pause(0.5)
 
         // 导出 VCF（经由字段核对页）
@@ -368,13 +370,47 @@ final class CamCardReplicaUITests: XCTestCase {
     ///
     /// 前提：模拟器相册里已经有一张测试名片（见 scripts/seed_simulator_photos.sh，
     /// CI 与本地跑测试前都会先注入）。系统照片选择器是跨进程 UI，XCUITest 读不到元素，
-    /// 只能按坐标点第一张；坐标取「首行首列」在有无引导横幅时都成立的位置。
+    /// 按屏幕比例多点尝试首行/次行首列，兼容不同 iOS 版本的照片选择器顶栏高度。
     private func importCardFromLibrary() {
         let entry = app.buttons["相册导入"]
         XCTAssertTrue(entry.waitForExistence(timeout: 10), "拍摄页没有「相册导入」入口")
         entry.tap()
         sleep(3)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.166, dy: 0.46)).tap()
+        let target = app.buttons["确认并识别"]
+        let points: [CGVector] = [
+            CGVector(dx: 0.166, dy: 0.46),
+            CGVector(dx: 0.166, dy: 0.38),
+            CGVector(dx: 0.166, dy: 0.30),
+            CGVector(dx: 0.166, dy: 0.50)
+        ]
+        for pt in points {
+            app.coordinate(withNormalizedOffset: pt).tap()
+            if target.waitForExistence(timeout: 4) || app.navigationBars["检测名片区域"].exists {
+                return
+            }
+        }
+    }
+
+    /// 兼容 iOS 17–26 不同样式搜索栏的退出按钮。
+    private func dismissSearchBar() {
+        for label in ["取消", "Cancel", "Close", "关闭"] {
+            let btn = app.buttons[label].firstMatch
+            if btn.exists && btn.isHittable {
+                btn.tap()
+                return
+            }
+        }
+        let searchField = app.searchFields.firstMatch
+        if searchField.exists && searchField.buttons.firstMatch.exists {
+            searchField.buttons.firstMatch.tap()
+        }
+        if app.keyboards.firstMatch.exists {
+            let done = app.keyboards.firstMatch.buttons["search"]
+            if done.exists { done.tap() }
+        }
+        if app.navigationBars["名片夹"].exists {
+            app.navigationBars["名片夹"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
     }
 
     // MARK: - 辅助

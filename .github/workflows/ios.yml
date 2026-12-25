@@ -111,9 +111,10 @@ jobs:
                       if not src_name:
                           continue
                       src = raw / src_name
-                      if not src.exists():
+                      if not src.exists() or src.suffix.lower() != ".png":
                           continue
                       label = att.get("suggestedHumanReadableName") or src_name
+                      label = re.sub(r"[\":<>|*?\r\n]+", "_", label)
                       m = re.match(r"([0-9]+[a-z]?-[^_0]+|golden-[0-9]+-[a-z]+)", label)
                       name = f"{m.group(1)}.png" if m else (label if label.endswith(".png") else f"{label}.png")
                       shutil.copy2(src, out / name)
