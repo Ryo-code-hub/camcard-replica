@@ -3,9 +3,9 @@
 > 状态定义：**已通过** = 有自动化测试且本机跑通；**部分** = 主路径通过、仍受环境限制；
 > **未验证** = 当前环境无法执行，尚未取得证据。
 >
-> 最近一次核心验证：**2026-12-25**，GitHub Actions `macos-latest`（run `51809100232`），`Xcode 26.6` / `Apple Swift 6.3.3` / Simulator `8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F`。
-> 结果：**Core 42/42 通过、App 单元 21/21 通过、OCREval 156/163（95.7%，0 虚构）、UI 测试 5/8 通过（含 `testC_ExportVCFShareSheet` 分享面板非空验证）**。
-> `b24cd11` 已修复 iOS 26 搜索栏退出按钮与相册选择器兼容定位问题及 PNG 导出过滤；最终 8/8 全绿 CI 与新截图导出待 GitHub Actions macOS arm64 队列恢复后复跑。
+> 最近一次全量执行：**2026-12-26**，GitHub Actions `macos-latest`（**run `51821724103` 全绿**，`53935ec`）。
+> 结果：**Core 42/42 通过、App 单元 21/21 通过、UI 端到端 8/8 通过，合计 71/71 个自动化测试全绿**；
+> `OCREval` 30 张集 **156/163（95.7%，0 虚构）**；26 张最新高清截图已下载复核并同步至 `附件/02-测试产物/screenshots_uitest/`。
 >
 > 开发期环境为 Xcode 16.0 / iOS 18.0；本轮在同一台机器升级后的 Xcode 26.0.1 / iOS 18.1 上复验。
 
@@ -29,7 +29,7 @@
 | T16 | Tag | 增加标签 → 按标签筛选 → 返回正确结果 | `testB_DetailEditTagAndSearch` + `TagManagerView` 截图 `09/10` | ✅ 已通过 |
 | T17 | Delete | 左滑删除 → 先弹确认框；取消保留，确认后从列表消失 | `testD_DeleteCard`（确认框 + 取消 + 确认）+ `14a-删除确认框` / `14-删除后空状态` | ✅ 已通过 |
 | T18 | Persistence | Kill → Relaunch → 保存的名片及修改保持 | UI 用例每次重启 App；`testC` 导出的 VCF 带着 `testB` 写入的 `CATEGORIES`/`NOTE` | ✅ 已通过 |
-| T19 | Export | 导出联系人/VCF → 字段映射正确且分享面板可用 | `VCFExporterTests`(5) + `VCFServiceTests`(3，`makeCNContact` / `CNContactVCardSerialization` 往返 / `VCFActivityItemSource`) + `testC_ExportVCFShareSheet`（验证 `ExportPreviewSheet` 与非空分享面板） | ✅ 已通过（待下载 `13a`/`13` 复核截图） |
+| T19 | Export | 导出联系人/VCF → 字段映射正确且分享面板可用 | `VCFExporterTests`(5) + `VCFServiceTests`(3，`makeCNContact` / `CNContactVCardSerialization` 往返 / `VCFActivityItemSource`) + `testC_ExportVCFShareSheet` + 已复核 `13a-导出字段核对.png` / `13-VCF分享面板.png`（显示 `David Chen.vcf`、`Contacts`、`拷贝`、`Save to Files`） | ✅ 已通过 |
 | T20 | Exception | 取消/返回/权限拒绝/无法识别/字段为空 | `testF_CancelRetakeAndEmptyNameSave`（取消/重拍/唯一取消/空姓名保存）+ `ScanFlowFailureTests`（注入失败 OCR → 进入 failed、重拍复位、无图确认不跳转） | ⚠️ 仅剩「相机权限拒绝」需真机 |
 
 > 说明：T01–T20 中，T04 与 T03/T20 的真机分支没有证据，不能算“通过”。
@@ -90,11 +90,12 @@ cd 附件/04-脚本
 输出 `附件/02-测试产物/demo.mp4`。本轮录制后裁掉了启动前的桌面与分享面板空白，
 成品约 40 秒，覆盖：空态 → 拍摄页 → 相册导入 → 四角确认 → OCR 字段确认 → 保存 → 详情（校正图/原图）→ 搜索 → 导出入口。
 
-## 复验记录（2026-12-25，作业 2 修订，run `51809100232`）
+## 复验记录（2026-12-26，作业 2 修订最终全绿，run `51821724103`）
 
 | 步骤 | 结果 |
 | --- | --- |
-| `swift test --package-path Core` | **42 / 42 通过**（0 failures，0.089s） |
-| App 单元测试（AppStore / CardDetection / CardDraft / ScanFlowFailure / VCFService / ImageCorrectionOrientation） | **21 / 21 通过**（0 failures，40.866s） |
-| UI 端到端测试（`CamCardReplicaUITests`） | **5 / 8 通过**（`testA`/`testC`/`testD`/`testE`/`testG`）；`testB`/`testF`/`testH` 已在 `b24cd11` 兼容 iOS 26 定位，待队列恢复后复跑 |
+| `swift test --package-path Core` | **42 / 42 通过**（0 failures） |
+| App 单元测试（AppStore / CardDetection / CardDraft / ScanFlowFailure / VCFService / ImageCorrectionOrientation） | **21 / 21 通过**（0 failures，32.111s） |
+| UI 端到端测试（`CamCardReplicaUITests`） | **8 / 8 通过**（0 failures，394.204s） |
 | OCREval（30 张） | **156 / 163 = 95.7%**，虚构 **0**（`card_13_dark_bg` 与 `card_18_perspective` 均满分） |
+| 截图视觉复核 | **26 张高清 PNG 已导出并核验**（含 `13a-导出字段核对.png`、`13-VCF分享面板.png`、`03-四角确认.png`） |

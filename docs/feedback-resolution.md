@@ -22,18 +22,20 @@
 
 ---
 
-## 3. 本轮验证结果（已实测部分 + 待队列复跑说明）
+## 3. 本轮验证结果（100% 全绿通过）
 
-- **CI Run ID（实质代码验证）**：`51809100232`（`d5bfe22`，`Xcode 26.6` / `Apple Swift 6.3.3` / Simulator `8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F`）
-- **Core 测试（`CardCore`）**：**42 / 42 通过**（0 failures，0.089s；较修改前 41 项新增 `Technologles` 词干回归与 `displayName` 回退优先级断言）
-- **App 单元测试（`CamCardReplicaTests`）**：**21 / 21 通过**（0 failures，40.866s；较修改前 16 项新增：
+- **最终全绿 CI Run ID**：**`51821724103`**（`53935ec`，`macos-latest`，总耗时 18m53s，**全步骤绿色通过**；[运行链接](https://github.com/Ryo-code-hub/camcard-replica/actions/runs/51821724103)）
+- **Core 测试（`CardCore`）**：**42 / 42 通过**（0 failures，新增 `Technologles` 词干回归与 `displayName` 回退优先级断言）
+- **App 单元测试（`CamCardReplicaTests`）**：**21 / 21 通过**（0 failures，32.111s；较修改前 16 项新增：
   - `VCFServiceTests` 3/3：`makeCNContact` 字段映射、`CNContactVCardSerialization` 往返解析、`VCFActivityItemSource` 非空 URL / `UTType.vCard` / `LPLinkMetadata`
   - `ImageCorrectionOrientationTests` 1/1：90°/180°/270° 旋转测试图自动摆正并成功识别 `David Chen`
   - `ScanFlowFailureTests.testCameraPermissionStateResolution`：覆盖 `unavailable` / `authorized` / `notDetermined` / `denied` / `restricted` 全部 5 分支）
-- **OCREval（30 张合成名片）**：**156 / 163（95.7%），虚构字段 `0`**（修改前 `155 / 163 = 95.1%`）
+- **App UI 测试（`CamCardReplicaUITests`）**：**8 / 8 全部通过**（0 failures，394.204s；含 `testC_ExportVCFShareSheet` 非空分享断言、`testF` 空姓名确认与公司名回退、及 `testA`/`testB`/`testD`/`testE`/`testG`/`testH`）
+- **OCREval（30 张合成名片）**：**156 / 163（95.7%），虚构字段 `0`**（修改前 `155 / 163 = 95.1%`；run `51809100232`）
   - ✅ **`card_13_dark_bg`：4/5 → 5/5**（`Skyline Technologies` 完整精确识别）
   - ✅ **`card_18_perspective`：5/6 → 6/6**（`金诚律师事务所` 完整精确识别）
   - ⚠️ 诚实记录边界：`card_25_multi_phone` 邮箱在 macOS 26 Vision 下少 1 个 `l`（`michae.brown` → 6/7）；`card_19_blurry`（4/5，email）与 `card_20_lowres`（0/5）仍属成像质量物理边界，核对页低置信提示条已提醒用户人工复核。
-- **App UI 测试（`CamCardReplicaUITests`）**：
-  - `51809100232` 中 **5 / 8 通过**，包含核心修复项 **`testC_ExportVCFShareSheet`（一次通过，已验证 `ExportPreviewSheet` 逐字段核对 + 系统分享面板包含真实操作项不再空白 + 复制 vCard 反馈）**、`testA`、`testD`、`testE`、`testG`。
-  - 其余 3 项（`testB` 搜索栏退出按钮、`testF`/`testH` 相册选择器坐标）在 iOS 26 模拟器下的兼容修复及截图 `.png` 上传过滤已在 `b24cd11` 落地；受 GitHub Actions macOS arm64 免费池拥塞影响（run `51811558343` / `51812968117` 排队超时未分配机器），最终 8/8 全绿及 `13a-导出字段核对.png` / `13-VCF分享面板.png` 人工复核待队列恢复后重新下载核验。
+- **截图视觉复核（已从 `51821724103` 下载 26 张高清 PNG 同步至 `附件/02-测试产物/screenshots_uitest/`）**：
+  - `13a-导出字段核对.png`：清晰列出 `FN`、`N`（姓/名拆分）、`ORG`、`TITLE`、`CELL`、`EMAIL`、`URL`、`CATEGORIES`、`NOTE` 及操作入口。
+  - `13-VCF分享面板.png`：**不再空白**，顶部正确显示文件名 `David Chen.vcf`，操作区正常显示 **`Contacts`**、**`More`**、**`拷贝`**、**`Save to Files`**。
+  - `03-四角确认.png`：已新增 **`向左旋转`** / **`向右旋转`** 手动旋转按钮。

@@ -5,19 +5,19 @@
 《移动应用开发》课程作业 1 / 作业 2（Update）：基于 SDD v2.0 的“名片数字化与联系人管理”功能切片复刻与同伴审核反馈修订。
 技术栈：SwiftUI + MVVM + Vision（OCR / 矩形检测 / 方向评估）+ Core Image（透视校正 / 预处理），本地 JSON 持久化，VCF/vCard 导出与 `Contacts` 系统通讯录集成。
 
-## 当前状态（2026-12-25，作业 2 修订）
+## 当前状态（2026-12-26，作业 2 修订 · CI 全绿）
 
 | 模块 | 状态 | 证据 |
 | --- | --- | --- |
-| Core：模型 / 字段解析 / 仓库 / VCF | ✅ 通过 | `swift test` **42 / 42** 通过（run `51809100232`） |
-| App 单元测试（含自动旋转、VCF/CNContact、相机权限状态机） | ✅ 通过 | `CamCardReplicaTests` **21 / 21** 通过（run `51809100232`） |
+| Core：模型 / 字段解析 / 仓库 / VCF | ✅ 通过 | `swift test` **42 / 42** 通过（run `51821724103`） |
+| App 单元测试（含自动旋转、VCF/CNContact、相机权限状态机） | ✅ 通过 | `CamCardReplicaTests` **21 / 21** 通过（run `51821724103`） |
+| UI 端到端测试（含非空分享面板、空姓名确认、搜索/标签/删除） | ✅ 通过 | `CamCardReplicaUITests` **8 / 8** 通过（run `51821724103`） |
 | OCR + 字段解析准确率（含透视检测与多通道预处理） | ✅ 通过 | 30 张合成名片 **156 / 163（95.7%）**，虚构 **0**（`card_13`/`card_18` 满分） |
-| 导出 VCF 与系统通讯录（F1 / T19） | ✅ 已修复 | 新增 `ExportPreviewSheet` + `.sheet(item:)` + `VCFActivityItemSource` + `CNContactViewController`；`VCFServiceTests`(3/3) 与 `testC_ExportVCFShareSheet` 实测通过 |
-| UI 端到端测试 | ⚠️ 复跑排队中 | `51809100232` 通过 5/8（含 `testC` 分享面板非空断言）；`b24cd11` 已修复 iOS 26 定位与 PNG 上传过滤，等待 macOS runner 队列 |
+| 导出 VCF 与系统通讯录（F1 / T19） | ✅ 已修复 | `ExportPreviewSheet` + `.sheet(item:)` + `VCFActivityItemSource` + `CNContactViewController`；截图实测显示 `David Chen.vcf`、`Contacts`、`拷贝`、`Save to Files` |
 | iPhone 真机安装与页面采集（作业 1 基线） | 通过 | iPhone XR / iOS 18.7.9；9 张截图、约 54 秒录屏 |
-| UI Golden Test（作业 1 基线） | 通过（模拟器） | 5 张基线；2026-11-07 复跑差异 0.0000 |
+| UI Golden Test（作业 1 基线） | 通过（模拟器） | 5 张基线；最新 26 张 UI 截图已同步至 `附件/02-测试产物/screenshots_uitest/` |
 
-> 作业 2 核心验证环境：GitHub Actions `macos-latest`、`Xcode 26.6` / `Apple Swift 6.3.3` / Simulator `8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F`（run `51809100232`）。
+> 作业 2 最终全绿 CI：GitHub Actions `macos-latest`（run `51821724103`，`53935ec`，18m53s，**71/71 测试全通过**）。
 > 反馈追踪总表见 [docs/feedback-resolution.md](docs/feedback-resolution.md)。
 
 ## 仓库结构
