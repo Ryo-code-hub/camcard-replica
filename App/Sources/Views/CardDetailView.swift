@@ -11,8 +11,7 @@ struct CardDetailView: View {
 
     @State private var showEditor = false
     @State private var showDeleteConfirm = false
-    @State private var shareItems: [Any] = []
-    @State private var showShareSheet = false
+    @State private var exportPayload: VCFExportPayload?
     @State private var showsOriginal = false
 
     /// 详情页要能「查看原始名片」：默认看透视校正后的图，但原图必须可切回去。
@@ -68,8 +67,8 @@ struct CardDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $showShareSheet) {
-            ActivityView(items: shareItems)
+        .sheet(item: $exportPayload) { payload in
+            ExportPreviewSheet(payload: payload)
         }
         .alert("确定删除这张名片吗？", isPresented: $showDeleteConfirm) {
             Button("取消", role: .cancel) {}
@@ -195,9 +194,7 @@ struct CardDetailView: View {
     private func exportVCF() {
         guard let card else { return }
         do {
-            let url = try VCFService.temporaryFileURL(for: [card])
-            shareItems = [url]
-            showShareSheet = true
+            exportPayload = try VCFService.makePayload(for: card)
         } catch {
             store.lastErrorMessage = "导出失败：\(error.localizedDescription)"
         }

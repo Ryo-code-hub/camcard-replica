@@ -132,15 +132,41 @@ final class CamCardReplicaUITests: XCTestCase {
 
         XCTAssertTrue(scrollTo(app.buttons["导出为 VCF 名片"]), "详情页找不到「导出为 VCF 名片」按钮")
         app.buttons["导出为 VCF 名片"].tap()
+
+        // 1. 导出前先展示逐字段核对页（F1 / T19）
+        XCTAssertTrue(app.navigationBars["导出名片"].waitForExistence(timeout: 10), "没有弹出导出核对页")
+        XCTAssertTrue(app.staticTexts["David Chen"].waitForExistence(timeout: 5), "导出核对页缺少姓名")
+        XCTAssertTrue(app.staticTexts["ABC University"].exists, "导出核对页缺少公司")
+        XCTAssertTrue(app.staticTexts["david@abc.edu"].exists, "导出核对页缺少邮箱")
+        snip("13a-导出字段核对")
+
+        // 2. 点击「分享 / 存储 VCF 文件」→ 验证系统分享面板出现且包含真实操作项（不再空白）
+        let shareButton = app.buttons["export.shareVCF"]
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
+        shareButton.tap()
+
         let shareSheet = app.otherElements["ActivityListView"]
-        let appeared = shareSheet.waitForExistence(timeout: 10)
-            || app.buttons["拷贝"].waitForExistence(timeout: 3)
-            || app.buttons["Copy"].waitForExistence(timeout: 3)
-        XCTAssertTrue(appeared, "没有弹出系统分享面板")
-        sleep(4)
+        XCTAssertTrue(shareSheet.waitForExistence(timeout: 10), "没有弹出系统分享面板")
+        sleep(3)
+        let hasAction = app.buttons["拷贝"].exists
+            || app.buttons["Copy"].exists
+            || app.cells.matching(NSPredicate(format: "label CONTAINS[c] 'Copy' OR label CONTAINS '拷贝' OR label CONTAINS '文件' OR label CONTAINS[c] 'Files' OR label CONTAINS '打印' OR label CONTAINS[c] 'Print'")).count > 0
+            || shareSheet.cells.count > 0
+        XCTAssertTrue(hasAction, "系统分享面板为空，没有任何可用分享操作")
         snip("13-VCF分享面板")
 
         if shareSheet.exists { shareSheet.swipeDown() } else { app.swipeDown() }
+        sleep(1)
+
+        // 3. 测试复制 vCard 文本反馈
+        let copyButton = app.buttons["export.copyVCF"]
+        if copyButton.waitForExistence(timeout: 5) && copyButton.isHittable {
+            copyButton.tap()
+            XCTAssertTrue(app.staticTexts["已复制 vCard 内容"].waitForExistence(timeout: 5))
+        }
+        if app.buttons["关闭"].exists {
+            app.buttons["关闭"].tap()
+        }
     }
 
     func testD_DeleteCard() throws {
@@ -247,18 +273,23 @@ final class CamCardReplicaUITests: XCTestCase {
         app.buttons["取消"].firstMatch.tap()
         pause(0.5)
 
-        // 导出 VCF
+        // 导出 VCF（经由字段核对页）
         app.staticTexts["David Chen"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 10))
         if scrollTo(app.buttons["导出为 VCF 名片"]) {
             app.buttons["导出为 VCF 名片"].tap()
-            pause(2.0)
-            if app.otherElements["ActivityListView"].exists {
-                app.otherElements["ActivityListView"].swipeDown()
-            } else {
-                app.swipeDown()
+            pause(1.8)
+            if app.buttons["export.shareVCF"].waitForExistence(timeout: 5) {
+                app.buttons["export.shareVCF"].tap()
+                pause(2.5)
+                if app.otherElements["ActivityListView"].exists {
+                    app.otherElements["ActivityListView"].swipeDown()
+                } else {
+                    app.swipeDown()
+                }
+                pause(0.8)
             }
-            pause(1.0)
+            if app.buttons["关闭"].exists { app.buttons["关闭"].tap() }
         }
     }
 
@@ -297,13 +328,22 @@ final class CamCardReplicaUITests: XCTestCase {
         XCTAssertEqual(cancelButtons.count, 1, "确认页出现了重复的「取消」按钮")
         snip("18-确认页单个取消")
 
-        // 4. 清空姓名后保存 → 回退成「未命名名片」
+        // 4. 清空姓名后保存 → 弹出空姓名确认框；选「去填写」留在表单，选「仍要保存」回退为公司名（F3）
         let currentValue = (nameField.value as? String) ?? ""
         nameField.tap()
         nameField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentValue.count))
         app.buttons["保存"].tap()
-        XCTAssertTrue(app.staticTexts["未命名名片"].waitForExistence(timeout: 20),
-                      "空姓名保存后应回退为「未命名名片」")
+
+        let emptyNameAlert = app.alerts["姓名为空"]
+        XCTAssertTrue(emptyNameAlert.waitForExistence(timeout: 5), "空姓名保存时未弹出确认框")
+        emptyNameAlert.buttons["去填写"].tap()
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5), "点击去填写后应留在表单")
+
+        app.buttons["保存"].tap()
+        XCTAssertTrue(emptyNameAlert.waitForExistence(timeout: 5))
+        emptyNameAlert.buttons["仍要保存"].tap()
+        XCTAssertTrue(app.staticTexts["ABC University"].waitForExistence(timeout: 20),
+                      "空姓名但有公司名时，列表应显示公司名回退而非「未命名名片」")
     }
 
     func testG_CameraUnavailableDisablesCapture() throws {

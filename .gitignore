@@ -2,6 +2,7 @@
 .DS_Store
 DerivedData/
 build/
+build-device/
 *.xcresult
 *.ipa
 *.dSYM/

@@ -1,4 +1,5 @@
 import Foundation
+import CoreImage
 import ImageIO
 import Vision
 import CardCore
@@ -48,15 +49,13 @@ func expectedList(_ value: Any?) -> [String] {
     return []
 }
 
-func runOCR(on url: URL) throws -> [OCRTextBlock] {
-    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-          let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-        throw EvalError.imageLoadFailed(url.lastPathComponent)
-    }
+let sharedCIContext = CIContext()
+
+func runVisionOCR(on cgImage: CGImage) throws -> [OCRTextBlock] {
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = true
-    request.recognitionLanguages = ["zh-Hans", "en-US"]
+    request.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US"]
     let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
     try handler.perform([request])
     let observations = (request.results ?? []).sorted { lhs, rhs in
@@ -79,6 +78,131 @@ func runOCR(on url: URL) throws -> [OCRTextBlock] {
             )
         )
     }
+}
+
+func rectifyIfDetected(_ cgImage: CGImage) -> CGImage? {
+    let request = VNDetectRectanglesRequest()
+    request.minimumConfidence = 0.75
+    request.maximumObservations = 1
+    request.minimumAspectRatio = 0.35
+    request.maximumAspectRatio = 1.0
+    request.minimumSize = 0.25
+    let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+    guard (try? handler.perform([request])) != nil,
+          let rect = request.results?.first,
+          let filter = CIFilter(name: "CIPerspectiveCorrection") else {
+        return nil
+    }
+    let ciImage = CIImage(cgImage: cgImage)
+    let w = ciImage.extent.width
+    let h = ciImage.extent.height
+    filter.setValue(ciImage, forKey: kCIInputImageKey)
+    filter.setValue(CIVector(cgPoint: CGPoint(x: rect.topLeft.x * w, y: rect.topLeft.y * h)), forKey: "inputTopLeft")
+    filter.setValue(CIVector(cgPoint: CGPoint(x: rect.topRight.x * w, y: rect.topRight.y * h)), forKey: "inputTopRight")
+    filter.setValue(CIVector(cgPoint: CGPoint(x: rect.bottomRight.x * w, y: rect.bottomRight.y * h)), forKey: "inputBottomRight")
+    filter.setValue(CIVector(cgPoint: CGPoint(x: rect.bottomLeft.x * w, y: rect.bottomLeft.y * h)), forKey: "inputBottomLeft")
+    guard let output = filter.outputImage,
+          output.extent.width > 100, output.extent.height > 100 else {
+        return nil
+    }
+    return sharedCIContext.createCGImage(output, from: output.extent)
+}
+
+func preprocessForOCR(_ cgImage: CGImage) -> CGImage? {
+    var ciImage = CIImage(cgImage: cgImage)
+    let width = ciImage.extent.width
+    let height = ciImage.extent.height
+    let minSide = min(width, height)
+    let maxSide = max(width, height)
+
+    if minSide > 0 && minSide < 1000 {
+        let desiredScale = 1200.0 / minSide
+        let cappedScale = min(desiredScale, 2400.0 / max(maxSide, 1.0))
+        if cappedScale > 1.05, let lanczos = CIFilter(name: "CILanczosScaleTransform") {
+            lanczos.setValue(ciImage, forKey: kCIInputImageKey)
+            lanczos.setValue(cappedScale, forKey: kCIInputScaleKey)
+            lanczos.setValue(1.0, forKey: kCIInputAspectRatioKey)
+            if let scaled = lanczos.outputImage {
+                ciImage = scaled
+            }
+        }
+    }
+
+    if let color = CIFilter(name: "CIColorControls") {
+        color.setValue(ciImage, forKey: kCIInputImageKey)
+        color.setValue(1.15, forKey: kCIInputContrastKey)
+        color.setValue(0.85, forKey: kCIInputSaturationKey)
+        if let out = color.outputImage { ciImage = out }
+    }
+
+    if let sharpen = CIFilter(name: "CIUnsharpMask") {
+        sharpen.setValue(ciImage, forKey: kCIInputImageKey)
+        sharpen.setValue(1.6, forKey: kCIInputRadiusKey)
+        sharpen.setValue(0.70, forKey: kCIInputIntensityKey)
+        if let out = sharpen.outputImage { ciImage = out }
+    }
+
+    return sharedCIContext.createCGImage(ciImage, from: ciImage.extent)
+}
+
+func ocrQualityScore(_ blocks: [OCRTextBlock]) -> Double {
+    guard !blocks.isEmpty else { return 0 }
+    let fields = FieldParser().parse(blocks)
+    var count = 0
+    if fields.name != nil { count += 1 }
+    if fields.company != nil { count += 1 }
+    if fields.jobTitle != nil { count += 1 }
+    if !fields.mobiles.isEmpty { count += 1 }
+    if !fields.phones.isEmpty { count += 1 }
+    if !fields.faxes.isEmpty { count += 1 }
+    if !fields.emails.isEmpty { count += 1 }
+    if fields.website != nil { count += 1 }
+    if fields.address != nil { count += 1 }
+    let meanConf = blocks.reduce(0.0) { $0 + $1.confidence } / Double(blocks.count)
+    let totalChars = min(blocks.reduce(0) { $0 + $1.text.count }, 120)
+    return Double(count) * 10.0 + meanConf * 5.0 + Double(totalChars) * 0.05
+}
+
+func runOCR(on url: URL) throws -> [OCRTextBlock] {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+        throw EvalError.imageLoadFailed(url.lastPathComponent)
+    }
+
+    var bestBlocks = try runVisionOCR(on: cgImage)
+    var bestScore = ocrQualityScore(bestBlocks)
+    let meanConf = bestBlocks.isEmpty ? 0 : bestBlocks.reduce(0.0) { $0 + $1.confidence } / Double(bestBlocks.count)
+    let needsExtraPass = min(cgImage.width, cgImage.height) < 1000 || bestBlocks.count < 4 || meanConf < 0.80
+
+    if needsExtraPass, let enhanced = preprocessForOCR(cgImage),
+       let enhancedBlocks = try? runVisionOCR(on: enhanced) {
+        let score = ocrQualityScore(enhancedBlocks)
+        if score > bestScore {
+            bestBlocks = enhancedBlocks
+            bestScore = score
+        }
+    }
+
+    if let rectified = rectifyIfDetected(cgImage) {
+        if let rectBlocks = try? runVisionOCR(on: rectified) {
+            let score = ocrQualityScore(rectBlocks)
+            if score > bestScore {
+                bestBlocks = rectBlocks
+                bestScore = score
+            }
+        }
+        if min(rectified.width, rectified.height) < 1000,
+           let enhancedRect = preprocessForOCR(rectified),
+           let enhancedRectBlocks = try? runVisionOCR(on: enhancedRect) {
+            let score = ocrQualityScore(enhancedRectBlocks)
+            if score > bestScore {
+                bestBlocks = enhancedRectBlocks
+                bestScore = score
+            }
+        }
+    }
+
+    return bestBlocks
 }
 
 // MARK: - 统计容器

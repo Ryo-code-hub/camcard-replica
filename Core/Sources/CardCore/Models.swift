@@ -128,7 +128,16 @@ public struct BusinessCard: Identifiable, Codable, Equatable, Hashable, Sendable
 
     public var displayName: String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "未命名名片" : trimmed
+        if !trimmed.isEmpty { return trimmed }
+        let trimmedCompany = company.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedCompany.isEmpty { return trimmedCompany }
+        if let phone = primaryPhone, !phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return phone
+        }
+        if let email = primaryEmail, !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return email
+        }
+        return "未命名名片"
     }
 
     public var primaryPhone: String? { mobiles.first ?? phones.first }

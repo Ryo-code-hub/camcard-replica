@@ -45,6 +45,28 @@ struct CropEditorView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
+            HStack(spacing: 12) {
+                Button {
+                    model.rotateCapturedImage(quarterTurnsClockwise: 3)
+                    resetCorners()
+                } label: {
+                    Label("向左旋转", systemImage: "rotate.left")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityIdentifier("crop.rotateLeft")
+
+                Button {
+                    model.rotateCapturedImage(quarterTurnsClockwise: 1)
+                    resetCorners()
+                } label: {
+                    Label("向右旋转", systemImage: "rotate.right")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityIdentifier("crop.rotateRight")
+            }
+
             HStack(spacing: 16) {
                 Button {
                     model.retake()
@@ -63,6 +85,11 @@ struct CropEditorView: View {
             .padding(.bottom, 8)
         }
         .padding(.horizontal, 16)
+    }
+
+    private func resetCorners() {
+        let card = model.detectedCard ?? ScanFlowModel.defaultCorners()
+        corners = [card.topLeft, card.topRight, card.bottomRight, card.bottomLeft]
     }
 
     private func confirm() {

@@ -82,6 +82,22 @@ struct CardDraft {
         Self.list(tags)
     }
 
+    var hasName: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var isEffectivelyEmpty: Bool {
+        !hasName
+            && company.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && jobTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && Self.list(mobiles).isEmpty
+            && Self.list(phones).isEmpty
+            && Self.list(faxes).isEmpty
+            && Self.list(emails).isEmpty
+            && website.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     static func list(_ text: String) -> [String] {
         let separators = CharacterSet(charactersIn: "\n,，;；、")
         return text

@@ -23,6 +23,8 @@ final class ScanFlowModel: ObservableObject {
     @Published private(set) var rawOCRText: String = ""
     @Published private(set) var fields = ParsedFields()
     @Published private(set) var usedFallbackCrop = false
+    @Published private(set) var appliedRotationDegrees = 0
+    @Published private(set) var lowConfidenceTexts: [String] = []
 
     private var processingTask: Task<Void, Never>?
     private let services: ServiceContainer
@@ -53,6 +55,15 @@ final class ScanFlowModel: ObservableObject {
         }
     }
 
+    func rotateCapturedImage(quarterTurnsClockwise turns: Int) {
+        guard let capturedImage else { return }
+        let rotated = services.correctionService.rotate(capturedImage, quarterTurnsClockwise: turns)
+        self.capturedImage = rotated
+        detectedCard = Self.defaultCorners()
+        detectionFallback = false
+        appliedRotationDegrees = ((appliedRotationDegrees + turns * 90) % 360 + 360) % 360
+    }
+
     func retake() {
         processingTask?.cancel()
         capturedImage = nil
@@ -62,6 +73,8 @@ final class ScanFlowModel: ObservableObject {
         rawOCRText = ""
         fields = ParsedFields()
         usedFallbackCrop = false
+        appliedRotationDegrees = 0
+        lowConfidenceTexts = []
         phase = .capture
     }
 
@@ -106,8 +119,13 @@ final class ScanFlowModel: ObservableObject {
             } else {
                 usedFallbackCrop = false
             }
-            guard let processed = corrected else {
+            guard let rawCorrected = corrected else {
                 throw ScanFlowError.imageProcessingFailed
+            }
+            let oriented = services.correctionService.autoOrient(rawCorrected)
+            let processed = oriented.image
+            if oriented.appliedQuarterTurns != 0 {
+                appliedRotationDegrees = (appliedRotationDegrees + oriented.appliedQuarterTurns * 90) % 360
             }
             processedImage = processed
 
@@ -115,6 +133,9 @@ final class ScanFlowModel: ObservableObject {
             let resized = processed.resized(maxDimension: 2000)
             let ocr = try await services.ocrService.recognize(image: resized)
             rawOCRText = ocr.rawText
+            lowConfidenceTexts = ocr.blocks
+                .filter { $0.confidence < 0.75 }
+                .map(\.text)
 
             phase = .processing("解析联系人字段…")
             fields = services.parser.parse(ocr.blocks)

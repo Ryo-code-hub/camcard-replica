@@ -3,6 +3,27 @@ import PhotosUI
 import UIKit
 import AVFoundation
 
+enum CameraPermissionState: Equatable {
+    case unavailable
+    case authorized
+    case requestAuthorization
+    case showDeniedAlert
+
+    static func resolve(cameraAvailable: Bool, status: AVAuthorizationStatus) -> CameraPermissionState {
+        guard cameraAvailable else { return .unavailable }
+        switch status {
+        case .authorized:
+            return .authorized
+        case .notDetermined:
+            return .requestAuthorization
+        case .denied, .restricted:
+            return .showDeniedAlert
+        @unknown default:
+            return .showDeniedAlert
+        }
+    }
+}
+
 struct ScanFlowView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
@@ -167,14 +188,13 @@ struct ScanFlowView: View {
     }
 
     private func requestCamera() {
-        guard cameraAvailable else {
-            showPermissionAlert = true
-            return
-        }
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        switch CameraPermissionState.resolve(
+            cameraAvailable: cameraAvailable,
+            status: AVCaptureDevice.authorizationStatus(for: .video)
+        ) {
         case .authorized:
             showCameraPicker = true
-        case .notDetermined:
+        case .requestAuthorization:
             AVCaptureDevice.requestAccess(for: .video) { granted in
                 DispatchQueue.main.async {
                     if granted {
@@ -184,7 +204,7 @@ struct ScanFlowView: View {
                     }
                 }
             }
-        default:
+        case .unavailable, .showDeniedAlert:
             showPermissionAlert = true
         }
     }
@@ -205,7 +225,11 @@ struct ScanFlowView: View {
     }
 
     private var reviewView: some View {
-        CardFormView(mode: .create, initialDraft: CardDraft(fields: model.fields)) { draft in
+        CardFormView(
+            mode: .create,
+            initialDraft: CardDraft(fields: model.fields),
+            lowConfidenceHints: model.lowConfidenceTexts
+        ) { draft in
             if let card = model.makeCard(draft: draft) {
                 store.add(card)
             }

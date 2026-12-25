@@ -140,4 +140,19 @@ final class FieldParserRegressionTests: XCTestCase {
         XCTAssertEqual(result.phones, ["021-12340001", "021-12340002"])
         XCTAssertEqual(result.mobiles, ["13900139022"])
     }
+
+    /// card_13_dark_bg: OCR 把 Technologies 的 i 误读为 l（Technologles）。
+    func testCompanyWithOCRConfusedTechnologiesStemIsRecognised() {
+        let result = parser.parse(blocks([
+            ("Kevin Zhang", 0.88),
+            ("Technical Director", 0.72),
+            ("Skyline Technologles", 0.58),
+            ("Mobile: 13611112233", 0.42),
+            ("Email: kevin.zhang@skyline.com", 0.28)
+        ]))
+
+        XCTAssertEqual(result.name, "Kevin Zhang")
+        XCTAssertEqual(result.company, "Skyline Technologles")
+        XCTAssertEqual(result.jobTitle, "Technical Director")
+    }
 }

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   core-tests:
     name: Core unit tests (CardCore)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
 
   simulator-build:
     name: Build iOS app (Simulator)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -54,9 +54,9 @@ jobs:
           if-no-files-found: ignore
 
   app-tests:
-    name: App unit tests (Simulator)
-    runs-on: macos-15
-    timeout-minutes: 30
+    name: App unit & UI tests (Simulator)
+    runs-on: macos-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -67,24 +67,96 @@ jobs:
           xcodegen --version
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Seed simulator photo library
-        run: bash scripts/seed_simulator_photos.sh "iPhone 16"
-      - name: Run app unit tests
+      - name: Select and boot iPhone Simulator
+        run: |
+          SIM_ID="$(python3 -c '
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          candidates = []
+          for runtime, devices in sorted(data.get("devices", {}).items(), reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for d in devices:
+                  name = d.get("name", "")
+                  if d.get("isAvailable") and "iPhone" in name:
+                      score = 0 if "SE" in name else (2 if "Pro" in name and "Max" not in name else 1)
+                      candidates.append((score, runtime, name, d["udid"]))
+          candidates.sort(key=lambda x: (x[1], x[0]), reverse=True)
+          if not candidates:
+              sys.exit(1)
+          print(candidates[0][3])
+          ')"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          echo "Selected simulator UDID: $SIM_ID"
+          xcrun simctl list devices available | grep "$SIM_ID" || true
+          xcrun simctl boot "$SIM_ID" || true
+          xcrun simctl bootstatus "$SIM_ID" -b
+          bash scripts/seed_simulator_photos.sh "$SIM_ID"
+      - name: Run app unit & UI tests
         run: |
           set -o pipefail
           mkdir -p build
-          xcodebuild test -project CamCardReplica.xcodeproj -scheme CamCardReplica -destination 'platform=iOS Simulator,name=iPhone 16' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/app-tests.log
-      - name: Upload test logs
+          xcodebuild test \
+            -project CamCardReplica.xcodeproj \
+            -scheme CamCardReplica \
+            -destination "id=$SIM_ID" \
+            -derivedDataPath build \
+            -resultBundlePath build/AppTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/app-tests.log
+      - name: Export UI test screenshots
+        if: always()
+        run: |
+          if [ ! -d build/AppTests.xcresult ]; then
+            exit 0
+          fi
+          mkdir -p build/raw_attachments build/screenshots_uitest
+          xcrun xcresulttool export attachments \
+            --path build/AppTests.xcresult \
+            --output-path build/raw_attachments
+          python3 -c '
+          import json, pathlib, re, shutil
+          raw = pathlib.Path("build/raw_attachments")
+          out = pathlib.Path("build/screenshots_uitest")
+          manifest = raw / "manifest.json"
+          copied = 0
+          if manifest.exists():
+              data = json.loads(manifest.read_text(encoding="utf-8"))
+              items = data if isinstance(data, list) else data.get("tests", [data])
+              for entry in items:
+                  for att in entry.get("attachments", []):
+                      src_name = att.get("exportedFileName")
+                      if not src_name:
+                          continue
+                      src = raw / src_name
+                      if not src.exists():
+                          continue
+                      label = att.get("suggestedHumanReadableName") or src_name
+                      m = re.match(r"([0-9]+[a-z]?-[^_0]+|golden-[0-9]+-[a-z]+)", label)
+                      name = f"{m.group(1)}.png" if m else (label if label.endswith(".png") else f"{label}.png")
+                      shutil.copy2(src, out / name)
+                      copied += 1
+          print(f"Exported {copied} UI test screenshots")
+          '
+          ls -lh build/screenshots_uitest
+      - name: Upload test logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-test-logs
-          path: build/app-tests.log
+          path: |
+            build/app-tests.log
+          if-no-files-found: ignore
+      - name: Upload UI test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uitest-screenshots
+          path: build/screenshots_uitest/*.png
           if-no-files-found: ignore
 
   ocr-eval:
     name: OCR accuracy evaluation (Vision + FieldParser)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

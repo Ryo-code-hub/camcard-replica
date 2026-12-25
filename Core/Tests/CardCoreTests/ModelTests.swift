@@ -6,6 +6,10 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(BusinessCard().displayName, "未命名名片")
         XCTAssertEqual(BusinessCard(name: "David Chen").displayName, "David Chen")
         XCTAssertEqual(BusinessCard(name: "  ").displayName, "未命名名片")
+        XCTAssertEqual(BusinessCard(name: "", company: "ABC University", mobiles: ["13800138000"], emails: ["a@b.com"]).displayName, "ABC University")
+        XCTAssertEqual(BusinessCard(name: "", company: "", mobiles: ["13800138000"], emails: ["a@b.com"]).displayName, "13800138000")
+        XCTAssertEqual(BusinessCard(name: "", company: "", phones: ["021-12345678"], emails: ["a@b.com"]).displayName, "021-12345678")
+        XCTAssertEqual(BusinessCard(name: "", company: "", emails: ["a@b.com"]).displayName, "a@b.com")
     }
 
     func testPrimaryPhoneAndEmail() {

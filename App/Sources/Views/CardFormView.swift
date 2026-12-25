@@ -16,18 +16,43 @@ struct CardFormView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CardDraft
+    @State private var showEmptyCardAlert = false
+    @State private var showEmptyNameConfirm = false
 
     private let mode: Mode
+    private let lowConfidenceHints: [String]
     private let onSave: (CardDraft) -> Void
 
-    init(mode: Mode, initialDraft: CardDraft, onSave: @escaping (CardDraft) -> Void) {
+    init(mode: Mode,
+         initialDraft: CardDraft,
+         lowConfidenceHints: [String] = [],
+         onSave: @escaping (CardDraft) -> Void) {
         self.mode = mode
+        self.lowConfidenceHints = lowConfidenceHints
         self.onSave = onSave
         _draft = State(initialValue: initialDraft)
     }
 
     var body: some View {
         Form {
+            if !lowConfidenceHints.isEmpty {
+                Section {
+                    Label {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("部分文字清晰度较低，建议重点核对")
+                                .font(.subheadline.weight(.medium))
+                            Text(lowConfidenceHints.prefix(3).joined(separator: " · "))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    .accessibilityIdentifier("form.lowConfidenceBanner")
+                }
+            }
+
             Section("基本信息") {
                 TextField("姓名", text: $draft.name)
                 TextField("公司", text: $draft.company)
@@ -58,10 +83,34 @@ struct CardFormView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("保存") {
-                    onSave(draft)
-                    dismiss()
+                    attemptSave()
                 }
             }
+        }
+        .alert("无法保存空白名片", isPresented: $showEmptyCardAlert) {
+            Button("知道了", role: .cancel) {}
+        } message: {
+            Text("请至少填写姓名、公司或一种联系方式。")
+        }
+        .alert("姓名为空", isPresented: $showEmptyNameConfirm) {
+            Button("去填写", role: .cancel) {}
+            Button("仍要保存") {
+                onSave(draft)
+                dismiss()
+            }
+        } message: {
+            Text("未填写姓名，建议补充以便在列表与通讯录中识别。仍要继续保存吗？")
+        }
+    }
+
+    private func attemptSave() {
+        if draft.isEffectivelyEmpty {
+            showEmptyCardAlert = true
+        } else if !draft.hasName {
+            showEmptyNameConfirm = true
+        } else {
+            onSave(draft)
+            dismiss()
         }
     }
 }

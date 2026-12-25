@@ -179,7 +179,7 @@ extension FieldParser {
 
     private static let companyMediumKeywords: [String] = [
         "school", "college", "institute", "department", "laboratory", "labs", "studio",
-        "technologies", "technology", "solutions", "systems", "consulting", "partners",
+        "technologies", "technology", "technolog", "solutions", "systems", "consulting", "partners",
         "agency", "center", "centre", "group", "software", "media", "logistics",
         "analytics", "advisory", "robotics", "trading", "industries", "capital",
         "ventures", "manufacturing",

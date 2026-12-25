@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 import UIKit
 @testable import CamCardReplica
@@ -74,6 +75,16 @@ final class ScanFlowFailureTests: XCTestCase {
         model.confirmCrop(ScanFlowModel.defaultCorners())
 
         XCTAssertEqual(model.phase, .capture)
+    }
+
+    /// 相机权限状态机全分支单测（弥补无真机环境 T03 验证）。
+    func testCameraPermissionStateResolution() {
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: false, status: .authorized), .unavailable)
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: false, status: .notDetermined), .unavailable)
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: true, status: .authorized), .authorized)
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: true, status: .notDetermined), .requestAuthorization)
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: true, status: .denied), .showDeniedAlert)
+        XCTAssertEqual(CameraPermissionState.resolve(cameraAvailable: true, status: .restricted), .showDeniedAlert)
     }
 
     // MARK: - 辅助
